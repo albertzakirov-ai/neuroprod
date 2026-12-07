@@ -224,6 +224,7 @@ details.cheat p{margin:0;line-height:1.55}
 </header>
 <div id="app">
   <div id="top">
+    <button class="btn ai" id="locationBtn" title="Создать редактируемую локацию по описанию">✦ Локация</button>
     <button class="btn ai" id="promptBtn" title="Собрать или изменить сцену по текстовому описанию">✦ Промпт</button>
     <div class="sep"></div>
     <div class="seg" id="modeSeg">
@@ -306,7 +307,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const ASPECTS = { '16:9': 16/9, '9:16': 9/16, '1:1': 1, '4:5': 4/5, '2.39:1': 2.39 };
-const TYPES = { cube:'Куб', sphere:'Шар', cylinder:'Цилиндр', cone:'Конус', pyramid:'Пирамида', prism:'Призма', plane:'Плоскость', torus:'Тор', capsule:'Капсула', human:'Человек', car:'Авто', image:'Картинка' };
+const TYPES = { cube:'Куб', sphere:'Шар', cylinder:'Цилиндр', cone:'Конус', pyramid:'Пирамида', prism:'Призма', plane:'Плоскость', torus:'Тор', capsule:'Капсула', human:'Человек', car:'Авто', image:'Картинка', tree:'Дерево', pine:'Сосна', bush:'Куст', rock:'Камень', table:'Стол', chair:'Стул', sofa:'Диван', bed:'Кровать', doorframe:'Дверной проём', windowframe:'Окно', roof:'Крыша', stairs:'Лестница' };
 const PALETTE = ['#ececec','#f2c14e','#ef6f5e','#5ac8fa','#7ed37a','#b48cf2','#ff9f43','#f28cc2','#3f4452','#c9a27a'];
 const INTERP = { smooth:'Разгон и торможение', in:'Только разгон', out:'Только торможение', flow:'Ровно, плавные стыки', linear:'Линейно' };
 const ICONS = {
@@ -426,6 +427,38 @@ function buildShape(type, mat) {
   const g = new THREE.Group();
   const add = (geo, m = mat) => { const me = new THREE.Mesh(geo, m); me.castShadow = me.receiveShadow = true; g.add(me); return me; };
   switch (type) {
+    case 'tree': {
+      add(new THREE.CylinderGeometry(.15,.24,3.6,9).translate(0,1.8,0));
+      for(const [x,y,z,r] of [[0,4.6,0,1.5],[-.8,4,.3,1.1],[.8,4.1,-.3,1.15]]) add(new THREE.IcosahedronGeometry(r,1).translate(x,y,z));
+      break;
+    }
+    case 'pine': {
+      add(new THREE.CylinderGeometry(.12,.22,4,8).translate(0,2,0));
+      for(const [y,r,h] of [[3,1.5,3],[4.4,1.1,2.8],[5.8,.7,2.4]]) add(new THREE.ConeGeometry(r,h,10).translate(0,y,0));
+      break;
+    }
+    case 'bush': add(new THREE.IcosahedronGeometry(.75,1).scale(1,.67,1).translate(0,.5,0));break;
+    case 'rock': add(new THREE.IcosahedronGeometry(.55,0).scale(1,.8,.95).rotateY(.4).translate(0,.42,0));break;
+    case 'table': {
+      add(new THREE.BoxGeometry(1.6,.1,.9).translate(0,.75,0));
+      for(const x of [-.67,.67])for(const z of [-.32,.32])add(new THREE.BoxGeometry(.09,.7,.09).translate(x,.35,z));break;
+    }
+    case 'chair': {
+      add(new THREE.BoxGeometry(.5,.08,.5).translate(0,.46,0));add(new THREE.BoxGeometry(.5,.45,.07).translate(0,.725,-.24));
+      for(const x of [-.2,.2])for(const z of [-.2,.2])add(new THREE.BoxGeometry(.06,.43,.06).translate(x,.215,z));break;
+    }
+    case 'sofa': {
+      add(new THREE.BoxGeometry(2.2,.35,.9).translate(0,.3,0));add(new THREE.BoxGeometry(2.2,.55,.18).translate(0,.625,-.36));
+      for(const x of [-1,1])add(new THREE.BoxGeometry(.2,.5,.9).translate(x,.55,0));break;
+    }
+    case 'bed':add(new THREE.BoxGeometry(1.6,.35,2).translate(0,.175,0));add(new THREE.BoxGeometry(1.55,.2,1.95).translate(0,.45,0));add(new THREE.BoxGeometry(1.6,.65,.1).translate(0,.325,-.95));break;
+    case 'doorframe':for(const x of [-.55,.55])add(new THREE.BoxGeometry(.1,2.4,.15).translate(x,1.2,0));add(new THREE.BoxGeometry(1,.1,.15).translate(0,2.35,0));break;
+    case 'windowframe':for(const x of [-.75,0,.75])add(new THREE.BoxGeometry(.1,1.4,.12).translate(x,.7,0));for(const y of [.05,1.35])add(new THREE.BoxGeometry(1.6,.1,.12).translate(0,y,0));break;
+    case 'roof': {
+      const sh=new THREE.Shape();sh.moveTo(-.5,0);sh.lineTo(0,1);sh.lineTo(.5,0);sh.closePath();
+      add(new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false}).translate(0,0,-.5));break;
+    }
+    case 'stairs':for(let i=0;i<6;i++)add(new THREE.BoxGeometry(1,(i+1)/6,2/6).translate(0,(i+1)/12,-1+(i+.5)*2/6));break;
     case 'cube': add(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0)); break;
     case 'sphere': add(new THREE.SphereGeometry(.5, 40, 24).translate(0, .5, 0)); break;
     case 'cylinder': add(new THREE.CylinderGeometry(.5, .5, 1, 40).translate(0, .5, 0)); break;
@@ -477,14 +510,16 @@ function createObject(d) {
   }
   root.rotation.order = 'YXZ';
   root.userData.objId = id;
-  const o = { id, type:d.type, name:d.name || TYPES[d.type], color:d.color, mat, root, keys:d.keys || [], interp:d.interp || 'smooth', img:d.img || null, imgAspect:d.imgAspect || 1, billboard:!!d.billboard };
+  const o = { id, type:d.type, name:d.name || TYPES[d.type], color:d.color, mat, root, keys:d.keys || [], interp:d.interp || 'smooth', img:d.img || null, imgAspect:d.imgAspect || 1, billboard:!!d.billboard, parentId:d.parentId || null };
   setObjPose(o, { pos:d.pos || [0,0,0], rot:d.rot || [0,0,0], scl:d.scl || [1,1,1] });
   scene.add(root);
   objects.set(id, o);
+  if (o.parentId && objects.has(o.parentId) && !isDescendant(o.parentId, id)) objects.get(o.parentId).root.add(root);
   return o;
 }
 function disposeObject(o) {
-  scene.remove(o.root);
+  for (const child of [...objects.values()]) if (child.parentId === o.id) detachObject(child);
+  o.root.removeFromParent();
   o.root.traverse(m => { if (m.isMesh) { m.geometry.dispose(); } });
   o.mat.dispose();
   objects.delete(o.id);
@@ -583,8 +618,12 @@ function updatePaths() {
   setGeo(camPath, samplePath(cam.keys, cam.interp));
   const dots = cam.keys.map(k => new THREE.Vector3(...k.pos));
   const o = selected && selected !== 'cam' ? objects.get(selected) : null;
-  setGeo(objPath, o ? samplePath(o.keys, o.interp) : []);
-  if (o) o.keys.forEach(k => dots.push(new THREE.Vector3(...k.pos)));
+  const path = [];
+  if (o && o.parentId) {
+    for (let i = 0; i <= 160; i++) path.push(new THREE.Vector3().setFromMatrixPosition(objectWorldAt(o, settings.duration * i / 160)));
+  } else if (o) path.push(...samplePath(o.keys, o.interp));
+  setGeo(objPath, path);
+  if (o) o.keys.forEach(k => dots.push(o.parentId ? new THREE.Vector3().setFromMatrixPosition(objectWorldAt(o,k.t)) : new THREE.Vector3(...k.pos)));
   setGeo(keyDots, dots);
 }
 
@@ -648,13 +687,53 @@ function addPrimitive(type) {
   const o = createObject({ type, name: TYPES[type] + ' ' + (count + 1), color, pos:[+(t.x + (Math.random() - .5) * 2.4).toFixed(2), 0, +(t.z + (Math.random() - .5) * 2.4).toFixed(2)] });
   select(o.id); commit();
 }
+// Internal object clipboard: text fields keep their normal copy/paste behavior.
+let objectClipboard = null;
+function snapshotObject(o) {
+  return JSON.parse(JSON.stringify({ type:o.type, name:o.name, color:o.color,
+    interp:o.interp, keys:o.keys, img:o.img, imgAspect:o.imgAspect,
+    billboard:o.billboard, parentId:o.parentId, ...objPose(o) }));
+}
+function copySelectedObject(silent = false) {
+  const o = objects.get(selected); if (!o) return false;
+  const data = snapshotObject(o);
+  const world = matrixPose(objectWorldAt(o, time));
+  const worldKeys = [];
+  if (o.parentId) {
+    let previous = null;
+    for (let i = 0; i <= Math.ceil(settings.duration * settings.fps); i++) {
+      const t = Math.min(settings.duration, i / settings.fps);
+      const p = matrixPose(objectWorldAt(o, t));
+      if (previous) p.rot = p.rot.map((v,c) => v + 360 * Math.round((previous[c] - v) / 360));
+      previous = p.rot; worldKeys.push({ t, ...p });
+    }
+  }
+  objectClipboard = { data, world, worldKeys, parentRoot:objects.get(o.parentId)?.root, pastes:0 };
+  if (!silent) toast('«' + o.name + '» скопирован. ⌘V / Ctrl+V — вставить');
+  return true;
+}
+function pasteCopiedObject() {
+  if (!objectClipboard || recording) return false;
+  playing = false; syncUiButtons();
+  const clip = objectClipboard, d = JSON.parse(JSON.stringify(clip.data));
+  if (d.parentId && objects.get(d.parentId)?.root !== clip.parentRoot) {
+    d.parentId = null; Object.assign(d, clip.world);
+    d.keys = JSON.parse(JSON.stringify(clip.worldKeys)); d.interp = 'linear';
+  }
+  const offset = ++clip.pastes;
+  d.pos[0] += offset; d.keys.forEach(k => k.pos[0] += offset);
+  const base = d.name.replace(/ копия(?: \d+)?$/, '') + ' копия';
+  d.name = base; let suffix = 2;
+  const names = new Set([...objects.values()].map(o => o.name));
+  while (names.has(d.name)) d.name = base + ' ' + suffix++;
+  const n = createObject(d); select(n.id); applyTime(time); commit(); renderProps();
+  toast('Вставлена «' + n.name + '» — можно двигать');
+  return true;
+}
 function duplicateSel() {
-  if (!selected || selected === 'cam') return;
-  const o = objects.get(selected);
-  const d = JSON.parse(JSON.stringify({ type:o.type, color:o.color, interp:o.interp, keys:o.keys, img:o.img, imgAspect:o.imgAspect, billboard:o.billboard, ...objPose(o) }));
-  d.pos[0] += 1; d.keys.forEach(k => k.pos[0] += 1);
-  d.name = o.name.replace(/\s\d+$/, '') + ' копия';
-  const n = createObject(d); select(n.id); commit();
+  const previous = objectClipboard;
+  if (copySelectedObject(true)) pasteCopiedObject();
+  objectClipboard = previous;
 }
 function deleteSel() {
   if (!selected || selected === 'cam') return;
@@ -671,7 +750,7 @@ function camFromView() {
 // ---------- serialize / undo
 function serialize(withImages) {
   const objs = [...objects.values()].map(o => {
-    const d = { id:o.id, type:o.type, name:o.name, color:o.color, interp:o.interp, keys:o.keys, ...objPose(o) };
+    const d = { id:o.id, type:o.type, name:o.name, color:o.color, interp:o.interp, parentId:o.parentId, keys:o.keys, ...objPose(o) };
     if (o.type === 'image') Object.assign(d, { img:o.img, imgAspect:o.imgAspect, billboard:o.billboard });
     return d;
   });
@@ -688,13 +767,20 @@ function load(json) {
   if (d.images) Object.assign(images, d.images);
   const prevSel = selected;
   transform.detach(); yawGizmo.detach();
+  for (const o of objects.values()) { o.parentId = null; scene.attach(o.root); }
   for (const o of [...objects.values()]) disposeObject(o);
   Object.assign(settings, { bgImg:null, floorVis:true }, d.settings || {});
   idSeq = d.idSeq || 1;
   cam.keys = d.cam.keys || []; cam.interp = d.cam.interp || 'smooth'; cam.lookAt = d.cam.lookAt || null; cam.trackPt = d.cam.trackPt || 'center';
   setShotAspect(ASPECTS[settings.aspect] || 16/9);
   setCamPose({ pos:d.cam.pos || [0,1.6,6], rot:d.cam.rot || [0,0,0], focal:d.cam.focal || 35 });
-  for (const od of d.objects) createObject(od);
+  for (const od of d.objects) createObject({ ...od, parentId:null });
+  for (const od of d.objects) {
+    const o = objects.get(od.id);
+    if (o && od.parentId && objects.has(od.parentId) && !isDescendant(od.parentId, o.id)) {
+      o.parentId = od.parentId; objects.get(od.parentId).root.add(o.root);
+    }
+  }
   time = Math.min(time, settings.duration);
   applySettings();
   applyTime(time);
@@ -721,6 +807,122 @@ function commit() {
 }
 function undo() { if (!undoStack.length) return toast('Нечего отменять'); redoStack.push(lastState); lastState = undoStack.pop(); load(lastState); persist(); }
 function redo() { if (!redoStack.length) return; undoStack.push(lastState); lastState = redoStack.pop(); load(lastState); persist(); }
+
+// ---------- object attachments (local animation, persisted hierarchy)
+function isDescendant(id, ancestor) {
+  const visited = new Set();
+  while (id && !visited.has(id)) {
+    if (id === ancestor) return true;
+    visited.add(id); id = objects.get(id)?.parentId;
+  }
+  return false;
+}
+function poseMatrix(p) {
+  return new THREE.Matrix4().compose(new THREE.Vector3(...p.pos),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.rot.map(v => v * D2R), 'YXZ')),
+    new THREE.Vector3(...p.scl));
+}
+function matrixPose(m) {
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion(), scl = new THREE.Vector3();
+  m.decompose(pos, q, scl);
+  const e = new THREE.Euler().setFromQuaternion(q, 'YXZ');
+  return { pos:pos.toArray(), rot:[e.x * R2D, e.y * R2D, e.z * R2D], scl:scl.toArray() };
+}
+function objectWorldAt(o, t) {
+  const p = o.keys.length ? evalTrack(o.keys, t, o.interp, ['pos', 'rot', 'scl']) : objPose(o);
+  const m = poseMatrix(p);
+  const parent = objects.get(o.parentId);
+  return parent ? objectWorldAt(parent, t).multiply(m) : m;
+}
+function detachObject(o) {
+  if (!o || !o.parentId) return;
+  // Bake world movement before removing the link, including animated ancestors.
+  const keys = [];
+  const frames = Math.ceil(settings.duration * settings.fps);
+  let previous = null;
+  for (let i = 0; i <= frames; i++) {
+    const t = Math.min(settings.duration, i / settings.fps);
+    const p = matrixPose(objectWorldAt(o, t));
+    if (previous) p.rot = p.rot.map((v, c) => v + 360 * Math.round((previous[c] - v) / 360));
+    previous = p.rot; keys.push({ t, ...p });
+  }
+  o.root.updateWorldMatrix(true, true);
+  scene.attach(o.root); o.parentId = null; o.keys = keys; o.interp = 'linear';
+}
+function bindObject(o, parent) {
+  if (!o || !parent || isDescendant(parent.id, o.id)) return false;
+  if (o.parentId) detachObject(o);
+  // Convert existing child animation to the parent's current coordinate system.
+  parent.root.updateWorldMatrix(true, true);
+  const inverse = parent.root.matrixWorld.clone().invert();
+  if (o.keys.length > 1) {
+    const converted = []; let previous = null;
+    for (let i = 0; i <= Math.ceil(settings.duration * settings.fps); i++) {
+      const t = Math.min(settings.duration, i / settings.fps);
+      const p = matrixPose(inverse.clone().multiply(objectWorldAt(o, t)));
+      if (previous) p.rot = p.rot.map((v,c) => v + 360 * Math.round((previous[c] - v) / 360));
+      previous = p.rot; converted.push({t, ...p});
+    }
+    o.keys = converted; o.interp = 'linear';
+  } else o.keys = o.keys.map(k => ({ t:k.t, ...matrixPose(inverse.clone().multiply(poseMatrix(k))) }));
+  parent.root.attach(o.root); o.parentId = parent.id; o.billboard = false;
+  return true;
+}
+function openBindDialog() {
+  const id = selected, o = objects.get(id); if (!o || recording) return;
+  const targets = [...objects.values()].filter(p => p.id !== o.parentId && !isDescendant(p.id, id));
+  if (!targets.length) return toast('Нет доступной опоры. Добавь ещё один объект');
+  playing = false; syncUiButtons();
+  showModal(`<h3>Привязать к объекту</h3><p>Фигура <b>${esc(o.name)}</b> останется на своём месте и будет двигаться, поворачиваться и менять размер вместе с выбранным объектом.</p>
+    <div class="row"><label for="bindTarget">К чему привязать</label><select id="bindTarget" style="flex:1">${targets.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+    <p>После привязки фигуру можно передвинуть и повернуть относительно опоры. Для точного результата лучше привязывать до создания её собственной анимации.</p>
+    <div class="mrow"><button class="btn" data-m="close">Отмена</button><button class="btn primary" data-m="bind">Привязать</button></div>`, {
+    close:hideModal,
+    bind:() => {
+      const child = objects.get(id), parent = objects.get($('#bindTarget').value);
+      if (!bindObject(child, parent)) return toast('Невозможно создать такую привязку');
+      hideModal(); applyTime(time); select(id); commit(); renderProps(); toast('Привязано к «' + parent.name + '»');
+    }
+  });
+}
+
+// ---------- place an object on top of another at the current time
+function openStackDialog() {
+  const movingId = selected;
+  const moving = objects.get(movingId);
+  if (!moving || recording) return;
+  const supports = [...objects.values()].filter(o => o.id !== movingId);
+  if (!supports.length) return toast('Добавь ещё одну фигуру — на неё можно поставить выбранную');
+  playing = false; syncUiButtons();
+  showModal(`<h3>Поставить сверху</h3>
+    <p>Что поставить: <b>${esc(moving.name)}</b>. Выбери фигуру-опору.</p>
+    <div class="row"><label for="stackTarget">На что поставить</label><select id="stackTarget" style="flex:1;min-width:0">${supports.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select></div>
+    <p>Выровняем по центру опоры и поднимем до её верхней точки. Размер и поворот сохранятся. Это разовая установка, без привязки к дальнейшему движению опоры.</p>
+    <div class="mrow"><button class="btn" data-m="close">Отмена</button><button class="btn primary" data-m="place">Поставить</button></div>`, {
+    close: hideModal,
+    place: () => {
+      const target = objects.get($('#stackTarget').value);
+      const obj = objects.get(movingId);
+      if (!obj || !target || obj === target) return;
+      obj.root.updateWorldMatrix(true, true);
+      target.root.updateWorldMatrix(true, true);
+      // Precise vertex bounds handle rotation, non-uniform scale and groups.
+      const a = new THREE.Box3().setFromObject(obj.root, true);
+      const b = new THREE.Box3().setFromObject(target.root, true);
+      if (a.isEmpty() || b.isEmpty()) return toast('Не удалось определить размеры фигур');
+      const ca = a.getCenter(new THREE.Vector3());
+      const cb = b.getCenter(new THREE.Vector3());
+      const destination = obj.root.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(cb.x - ca.x, b.max.y - a.min.y, cb.z - ca.z));
+      obj.root.position.copy(obj.root.parent.worldToLocal(destination));
+      obj.root.updateWorldMatrix(true, true);
+      // An animated object needs a key even when autokey is disabled,
+      // otherwise playback would silently discard this explicit placement.
+      if (ui.autokey || obj.keys.length) upsertKey(obj.keys, { t:time, ...objPose(obj) }, false);
+      hideModal(); select(movingId); aimCam(); commit(); renderProps();
+      toast('«' + obj.name + '» поставлен на «' + target.name + '». Ctrl+Z — отменить');
+    }
+  });
+}
 
 // ---------- settings UI
 function applySettings() {
@@ -802,6 +1004,8 @@ function renderProps() {
     </div>
     ${o.type === 'image' ? `<div class="ps"><div class="row" style="margin:0"><span class="l">К камере</span><div class="f"><input type="checkbox" data-bb ${o.billboard ? 'checked' : ''}><span class="note" style="margin:0">всегда разворачиваться лицом к камере (вырезанный человек, дерево)</span></div></div></div>` : ''}
     <div class="ps"><div class="ph">Положение</div>
+      <div class="btns" style="margin:0 0 10px"><button class="btn small" data-act="stack" title="Выбрать опору и поставить эту фигуру сверху по центру">↓ Поставить сверху</button><button class="btn small" data-act="bind">Привязать к объекту</button>${o.parentId ? '<button class="btn small" data-act="unbind">Отвязать</button>' : ''}</div>
+      ${o.parentId ? `<div class="note">Привязано к: <b>${esc(objects.get(o.parentId)?.name || o.parentId)}</b>. Позиция и поворот — относительно опоры.</div>` : ''}
       ${xyzRow('Позиция', 'pos', 0.1)}
       ${xyzRow('Поворот', 'rot', 5)}
       ${xyzRow('Размер', 'scl', 0.1)}
@@ -809,7 +1013,7 @@ function renderProps() {
       ${o.keys.length > 1 ? `<div class="row" style="margin-top:10px"><span class="l">На все ключи</span><div class="f chips"><span class="chip" data-all="tilt" title="Поставить текущий наклон во все ключи объекта">наклон</span><span class="chip" data-all="roll" title="Поставить текущий завал во все ключи">завал</span><span class="chip" data-all="height" title="Поставить текущую высоту во все ключи">высоту</span><span class="chip" data-all="scale" title="Поставить текущий размер во все ключи">размер</span></div></div>` : ''}
     </div>
     ${animSection(o)}
-    <div class="ps"><div class="btns" style="margin-top:0"><button class="btn small" data-act="frame">Показать (F)</button><button class="btn small" data-act="dup">Дублировать</button><button class="btn small ghost danger" data-act="del">Удалить</button></div></div>`;
+    <div class="ps"><div class="btns" style="margin-top:0"><button class="btn small" data-act="frame">Показать (F)</button><button class="btn small" data-act="copy" title="⌘C / Ctrl+C">Копировать</button><button class="btn small" data-act="paste" title="⌘V / Ctrl+V" ${objectClipboard ? '' : 'disabled'}>Вставить</button><button class="btn small" data-act="dup">Дублировать</button><button class="btn small ghost danger" data-act="del">Удалить</button></div></div>`;
   } else {
     el.innerHTML = `
     <div class="ps"><div class="ph"><b>Сцена</b></div>
@@ -898,6 +1102,11 @@ function wireProps() {
     if (a === 'key') { keySelected(false); commit(); renderProps(); }
     else if (a === 'delkey') { deleteKeyAt(); renderProps(); }
     else if (a === 'clearkeys') { const tr = selected === 'cam' ? cam : objects.get(selected); tr.keys = []; selKey = null; commit(); renderProps(); }
+    else if (a === 'stack') openStackDialog();
+    else if (a === 'bind') openBindDialog();
+    else if (a === 'unbind') { detachObject(objects.get(selected)); applyTime(time); commit(); renderProps(); toast('Фигура отвязана; движение сохранено'); }
+    else if (a === 'copy') { copySelectedObject(); renderProps(); }
+    else if (a === 'paste') pasteCopiedObject();
     else if (a === 'dup') duplicateSel();
     else if (a === 'del') deleteSel();
     else if (a === 'frame') frameSelected();
@@ -1236,11 +1445,13 @@ window.addEventListener('keydown', e => {
   shiftDown = e.shiftKey;
   if (recording || $('#modal').classList.contains('show')) { if (e.code === 'Escape' && !recording) hideModal(); return; }
   const tag = (e.target.tagName || '').toLowerCase();
-  if (tag === 'input' || tag === 'select' || tag === 'textarea') { if (e.code === 'Enter') e.target.blur(); return; }
+  if (e.target.isContentEditable || tag === 'input' || tag === 'select' || tag === 'textarea') { if (e.code === 'Enter') e.target.blur(); return; }
   const mod = e.ctrlKey || e.metaKey;
   if (FLY.includes(e.code) && viewMode === 'shot') { held.add(e.code); e.preventDefault(); return; }
   if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
+  if (mod && !e.altKey && !e.shiftKey && (e.code === 'KeyC' || e.key?.toLowerCase() === 'c')) { if (copySelectedObject()) { e.preventDefault(); renderProps(); } return; }
+  if (mod && !e.altKey && !e.shiftKey && (e.code === 'KeyV' || e.key?.toLowerCase() === 'v')) { if (objectClipboard) { e.preventDefault(); pasteCopiedObject(); } return; }
   if (mod && e.code === 'KeyD') { e.preventDefault(); duplicateSel(); return; }
   if (mod && e.code === 'KeyS') { e.preventDefault(); saveProject(); return; }
   if (mod) return;
@@ -1262,6 +1473,22 @@ window.addEventListener('keydown', e => {
     case 'ArrowRight': setTime(time + 1 / settings.fps); break;
   }
 });
+// Native menu/clipboard fallback for browsers that reserve Command+C/V.
+function editingText(target) {
+  const tag = (target?.tagName || '').toLowerCase();
+  return target?.isContentEditable || ['input','textarea','select'].includes(tag);
+}
+document.addEventListener('copy', e => {
+  if (editingText(e.target) || recording || $('#modal').classList.contains('show') || window.getSelection()?.toString()) return;
+  if (copySelectedObject()) {
+    e.clipboardData?.setData('text/plain', 'Превиз: ' + objectClipboard.data.name);
+    e.preventDefault(); renderProps();
+  }
+});
+document.addEventListener('paste', e => {
+  if (editingText(e.target) || recording || $('#modal').classList.contains('show') || !objectClipboard) return;
+  e.preventDefault(); pasteCopiedObject();
+});
 window.addEventListener('keyup', e => {
   shiftDown = e.shiftKey;
   if (held.delete(e.code) && !held.size && flyMoved) { flyMoved = false; afterCamEdit(); }
@@ -1269,7 +1496,7 @@ window.addEventListener('keyup', e => {
 window.addEventListener('blur', () => { if (held.size && flyMoved) { held.clear(); flyMoved = false; afterCamEdit(); } held.clear(); });
 
 // ---------- toolbar wiring
-$('#prims').innerHTML = Object.entries(TYPES).map(([k, v]) => `<button class="btn prim" data-prim="${k}" title="Добавить: ${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${ICONS[k]}</svg>${v}</button>`).join('');
+$('#prims').innerHTML = Object.entries(TYPES).map(([k, v]) => `<button class="btn prim" data-prim="${k}" title="Добавить: ${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${ICONS[k] || ICONS.cube}</svg>${v}</button>`).join('');
 $('#prims').addEventListener('click', e => { const b = e.target.closest('[data-prim]'); if (!b) return; if (b.dataset.prim === 'image') $('#imgIn').click(); else addPrimitive(b.dataset.prim); });
 async function fileToImage(file) {
   const url = URL.createObjectURL(file);
@@ -1340,7 +1567,7 @@ $('#saveBtn').addEventListener('click', saveProject);
 $('#openBtn').addEventListener('click', () => $('#fileIn').click());
 $('#fileIn').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { load(await f.text()); commit(); toast('Сцена открыта: ' + f.name); } catch (err) { toast('Не получилось открыть файл — это не сцена превиза'); }
+  try { const data=JSON.parse(await f.text()); if(data.cam) { load(data); commit(); } else { applySpec(data); } toast('Сцена открыта: ' + f.name); } catch (err) { toast('Не получилось открыть файл — это не сцена превиза'); }
 });
 $('#pngBtn').addEventListener('click', exportPNG);
 $('#recBtn').addEventListener('click', () => recordFlow());
@@ -1356,7 +1583,8 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 function showHelp() {
   showModal(`<h3>Как собрать превиз</h3>
   <ol class="steps">
-    <li><b>Болванки.</b> Добавь фигуры слева: человек, авто, кубы как стены и здания. Цвет — справа. Двигай гизмо: <span class="kbd">W</span> двигать, <span class="kbd">E</span> вращать, <span class="kbd">R</span> масштаб.</li>
+    <li><b>Копии.</b> Выбери фигуру → ⌘C / Ctrl+C → ⌘V / Ctrl+V. Размер, цвет, поворот и анимация сохраняются. ⌘D / Ctrl+D — дублировать сразу.</li>
+      <li><b>Болванки.</b> Добавь фигуры слева: человек, авто, кубы как стены и здания. Цвет — справа. Двигай гизмо: <span class="kbd">W</span> двигать, <span class="kbd">E</span> вращать, <span class="kbd">R</span> масштаб.</li>
     <li><b>Движение.</b> Время в 0 → поставь объект → <span class="kbd">K</span>. Сдвинь время на таймлайне → передвинь объект — при включённом Автоключе ключ ставится сам. Ромбики на дорожках перетаскиваются.</li>
     <li><b>Камера.</b> Выбери «Камера кадра»: фокусное, «Следить за» объектом, путь — теми же ключами. Удобно: вид <b>Камера</b> (<span class="kbd">C</span>) и ехать стрелками, или поставить вид в редакторе и нажать «Камера = вид редактора».</li>
     <li><b>Скорость.</b> «Разгон и торможение» — мягкий старт и стоп; «Ровно, плавные стыки» — без замедлений на краях; «Линейно» — механика.</li>
@@ -1533,6 +1761,7 @@ const PROMPT_RULES = `Ты — ассистент по превизу (previs). 
 - aspect: "16:9", "9:16", "1:1", "4:5" или "2.39:1". Не указано — оставь текущий.
 - duration в секундах (обычно 3–15).
 - Цвета болванок: hex, разные для разных ролей (герой светлый #ececec, авто #5ac8fa, архитектура серые #3f4452/#9aa0a8, акценты #f2c14e/#ef6f5e).
+- parentId — id опоры или null. У привязанного объекта pos/rot/scale и keys заданы относительно опоры. Сохраняй существующие связи при редактировании.
 - name — короткое имя по-русски.
 - Будь физически правдоподобен: люди стоят на полу, не проходят сквозь стены, авто едет носом вперёд, двери/проходы шириной ≥ 1 м.
 - Если в запросе чего-то не хватает, прими разумное режиссёрское решение и коротко скажи о нём в note.
@@ -1550,10 +1779,10 @@ function aimFromRot(pos, rot) {
 function sceneToSpec() {
   const objs = [...objects.values()].map(o => {
     const ks = o.keys.length ? o.keys : [{ t:0, ...objPose(o) }];
-    return { id:o.id, type:o.type, name:o.name, color:o.color, interp:o.interp, keys:ks.map(k => ({ t:r2(k.t), pos:r2a(k.pos), rot:r2a(k.rot), scale:r2a(k.scl) })) };
+    return { id:o.id, type:o.type, name:o.name, color:o.color, parentId:o.parentId, interp:o.interp, keys:ks.map(k => ({ t:r2(k.t), pos:r2a(k.pos), rot:r2a(k.rot), scale:r2a(k.scl) })) };
   });
   const ck = cam.keys.length ? cam.keys : [{ t:0, ...camPose() }];
-  return { duration:settings.duration, aspect:settings.aspect, objects:objs,
+  return { duration:settings.duration, aspect:settings.aspect, environment:{bg:settings.bg,floor:settings.floor,sunAz:settings.sunAz,sunEl:settings.sunEl}, objects:objs,
     camera:{ lookAt:cam.lookAt, interp:cam.interp, keys:ck.map(k => ({ t:r2(k.t), pos:r2a(k.pos), focal:r2(k.focal), aim:r2a(aimFromRot(k.pos, k.rot)) })) } };
 }
 const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : (isFinite(parseFloat(v)) ? parseFloat(v) : d);
@@ -1563,6 +1792,7 @@ function applySpec(spec) {
   if (!Array.isArray(spec.objects)) throw new Error('В ответе нет списка objects');
   const dur = Math.max(0.5, Math.min(120, num(spec.duration, settings.duration)));
   const aspect = ASPECTS[spec.aspect] ? spec.aspect : settings.aspect;
+  if(spec.objects.length>180) throw new Error('Слишком много объектов: максимум 180');
   const fps = settings.fps, half = 0.5 / fps;
   const prev = new Map([...objects.values()].map(o => [o.id, o]));
   const used = new Set(), outObjs = [];
@@ -1585,13 +1815,13 @@ function applySpec(spec) {
     keys = keys.filter((k, i) => i === 0 || Math.abs(k.t - keys[i - 1].t) >= half);
     if (!keys.length) keys = [{ t:0, pos:vec3(s.pos, [0, 0, 0]), rot:vec3(s.rot, [0, 0, 0]), scl:vec3(s.scale, [1, 1, 1]) }];
     const base = keys[0];
-    outObjs.push({ id, type, name:String(s.name || TYPES[type]).slice(0, 40),
+    outObjs.push({ id, type, parentId:s.parentId || null, name:String(s.name || TYPES[type]).slice(0, 40),
       color:/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : (type === 'image' ? '#ffffff' : PALETTE[outObjs.length % PALETTE.length]),
       interp:INTERP[s.interp] ? s.interp : 'smooth', keys:keys.length > 1 ? keys : [], pos:base.pos, rot:base.rot, scl:base.scl, ...extra });
   }
   for (const o of prev.values()) if (o.type === 'image' && !used.has(o.id) && images[o.img]) {
     used.add(o.id);
-    outObjs.push({ id:o.id, type:'image', name:o.name, color:o.color, interp:o.interp, keys:o.keys, ...objPose(o), img:o.img, imgAspect:o.imgAspect, billboard:o.billboard });
+    outObjs.push({ id:o.id, parentId:o.parentId, type:'image', name:o.name, color:o.color, interp:o.interp, keys:o.keys, ...objPose(o), img:o.img, imgAspect:o.imgAspect, billboard:o.billboard });
   }
   // camera
   const sc = spec.camera && typeof spec.camera === 'object' ? spec.camera : {};
@@ -1615,7 +1845,11 @@ function applySpec(spec) {
   const cbase = ckeys[0] || { t:0, ...camPose() };
   const camData = { keys:ckeys.length > 1 ? ckeys : [], interp:INTERP[sc.interp] ? sc.interp : 'smooth', lookAt, pos:cbase.pos, rot:cbase.rot, focal:cbase.focal };
   time = 0; playing = false;
-  load({ settings:{ ...settings, duration:dur, aspect }, idSeq, cam:camData, objects:outObjs });
+  const env=spec.environment||{};const nextSettings={...settings,duration:dur,aspect};
+  for(const k of ['bg','floor']) if(/^#[0-9a-f]{6}$/i.test(env[k]||''))nextSettings[k]=env[k];
+  if(Number.isFinite(env.sunAz))nextSettings.sunAz=Math.max(0,Math.min(360,env.sunAz));
+  if(Number.isFinite(env.sunEl))nextSettings.sunEl=Math.max(5,Math.min(85,env.sunEl));
+  load({ settings:nextSettings, idSeq, cam:camData, objects:outObjs });
   setTime(0); commit();
 }
 
@@ -1730,6 +1964,33 @@ async function runPrompt() {
   }
 }
 
+// Location generation: public UI calls a same-origin server; no API key enters the page.
+async function openLocation() {
+ showModal(`<h3>Локация по описанию</h3><p>Опишите пространство: что находится вокруг, размеры, предметы и место для камеры. После создания каждый объект можно передвинуть и изменить.</p>
+ <textarea id="locText" placeholder="Светлая комната 6 на 8 метров. Два окна слева, стол у дальней стены, диван справа. Оставь проход по центру. Камера у входа." style="min-height:140px"></textarea>
+ <div class="mrow"><label><input id="locEdit" type="checkbox"> Изменить текущую локацию</label></div>
+ <div id="locStatus" class="note" role="status">Проверяю подключение генерации…</div>
+ <div class="mrow"><button class="btn" data-m="locRoom">Посмотреть комнату</button><button class="btn" data-m="locHouse">Посмотреть дом</button><button class="btn" data-m="locForest">Посмотреть лес</button></div>
+ <p class="note">Это готовые демосцены для знакомства с редактором. Генерация по вашему описанию работает отдельно через ИИ.</p>
+ <div class="mrow"><button class="btn" data-m="locCopy">Скопировать запрос для ChatGPT</button><span class="grow"></span><button class="btn" data-m="locClose">Закрыть</button><button class="btn primary" id="locGenerate" data-m="locGenerate" disabled>Создать локацию</button></div>`,{
+  locRoom:()=>loadLocationDemo('room'),locHouse:()=>loadLocationDemo('house'),locForest:()=>loadLocationDemo('forest'),
+  locClose:()=>{if(locationController)locationController.abort();hideModal()},locCopy:copyLocationRequest,locGenerate:generateLocation
+ });
+ try{const r=await fetch('/api/location/status');const s=await r.json();if(!$('#locStatus'))return;$('#locGenerate').disabled=!s.available;$('#locStatus').textContent=s.available?'Генерация подключена. Опишите локацию и нажмите «Создать локацию».':'Генерация пока не подключена владельцем платформы. Можно открыть демосцену или скопировать запрос для ChatGPT.'}
+ catch{if($('#locStatus'))$('#locStatus').textContent='В этом окне генерация не подключена. Можно открыть демосцену или скопировать запрос для ChatGPT.'}
+}
+let locationController=null;
+async function loadLocationDemo(name){try{const r=await fetch('./locations/'+name+'.json');if(!r.ok)throw Error();const spec=await r.json();applySpec(spec);hideModal();setViewMode('shot');resetShotTarget();toast(spec.note)}catch{if($('#locStatus'))$('#locStatus').textContent='Не удалось открыть демосцену. Откройте редактор через сервер.'}}
+async function copyLocationRequest(){try{const r=await fetch('./location-rules.txt');if(!r.ok)throw Error();const rules=await r.text();const current=$('#locEdit').checked?'\nТЕКУЩАЯ СЦЕНА:\n'+JSON.stringify(sceneToSpec()):'';await navigator.clipboard.writeText(rules+current+'\nОПИСАНИЕ:\n'+$('#locText').value);$('#locStatus').textContent='Скопировано. Вставьте запрос в ChatGPT, затем сохраните ответ как JSON и откройте его кнопкой «Открыть».'}catch{if($('#locStatus'))$('#locStatus').textContent='Не удалось скопировать запрос в этом браузере.'}}
+async function generateLocation(){
+ const text=$('#locText').value.trim();if(text.length<3){$('#locStatus').textContent='Сначала опишите локацию.';return}
+ const edit=$('#locEdit').checked;const b=$('#locGenerate');b.disabled=true;$('#locStatus').textContent='Собираю пространство. Это может занять до нескольких минут…';locationController=new AbortController();
+ try{const r=await fetch('/api/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:text,current:edit?sceneToSpec():null}),signal:locationController.signal});const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось создать локацию');if(!$('#locStatus'))return;applySpec(d.scene);hideModal();setViewMode('shot');resetShotTarget();toast(d.scene.note||'Локация готова')}
+ catch(e){if($('#locStatus'))$('#locStatus').textContent=e.name==='AbortError'?'Создание остановлено.':e.message}
+ finally{locationController=null;if($('#locGenerate'))$('#locGenerate').disabled=false}
+}
+$('#locationBtn').addEventListener('click',openLocation);
+
 // ---------- text director (rule-based, no AI)
 const W2N = { ноль:0, один:1, одну:1, одна:1, одного:1, два:2, две:2, двух:2, три:3, трех:3, четыре:4, четырех:4, пять:5, пяти:5, шесть:6, шести:6, семь:7, семи:7, восемь:8, восьми:8, девять:9, девяти:9, десять:10, десяти:10, пятнадцать:15, двадцать:20, тридцать:30, сорок:40, сорока:40, девяносто:90, полторы:1.5, полтора:1.5 };
 const NUM = '(\\d+(?:\\.\\d+)?)';
@@ -1782,7 +2043,8 @@ function directText(raw, mode) {
   if (dm) { D = +dm[1]; text = text.replace(dm[0], ' '); }
   if (mode === 'new') {
     transform.detach(); yawGizmo.detach();
-    for (const o of [...objects.values()]) disposeObject(o);
+    for (const o of objects.values()) { o.parentId = null; scene.attach(o.root); }
+  for (const o of [...objects.values()]) disposeObject(o);
     cam.keys = []; cam.lookAt = null; setFocal(35);
     shotCam.position.set(0, 1.6, 7); shotCam.rotation.set(-4 * D2R, 0, 0, 'YXZ');
     selected = null;
@@ -2206,7 +2468,7 @@ function openLead(source) {
     if (!fd.get('ok')) { $('#leadStat').textContent = 'Нужно согласие на обработку данных.'; return; }
     const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Отправляю…';
     if (window.claude) {
-      $('#leadStat').innerHTML = `Это версия внутри Claude — она не может отправлять заявки на сторонние сайты. Проверь форму на сайте: <a href="https://albertzakirov-ai.github.io/neuroprod/previz/" target="_blank" rel="noopener" style="color:var(--accent)">albertzakirov-ai.github.io/neuroprod/previz</a>`;
+      $('#leadStat').innerHTML = `Это версия внутри Claude — она не может отправлять заявки на сторонние сайты. Проверь форму на сайте: <a href="https://albertzakirov-ai.github.io/neuroprod/studio-074b085d/" target="_blank" rel="noopener" style="color:var(--accent)">albertzakirov-ai.github.io/neuroprod/previz</a>`;
       btn.textContent = 'Хочу узнать подробнее'; btn.disabled = false; return;
     }
     if (!LEADS_URL) {
@@ -2228,6 +2490,7 @@ function openLead(source) {
 // ---------- demo scene
 function buildDemo() {
   transform.detach(); yawGizmo.detach();
+  for (const o of objects.values()) { o.parentId = null; scene.attach(o.root); }
   for (const o of [...objects.values()]) disposeObject(o);
   idSeq = 1; time = 0;
   const human = createObject({ type:'human', name:'Герой', color:'#ececec', pos:[0, 0, -3], rot:[0, 0, 0],
