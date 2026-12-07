@@ -1,1 +1,51 @@
-[]
+[
+  {
+    "id": "NP-2026-001",
+    "name": "Закирова Алина",
+    "cohort": "уточняется",
+    "certificateIssued": false,
+    "works": []
+  },
+  {
+    "id": "NP-2026-002",
+    "name": "Исхакова Лейсан",
+    "cohort": "уточняется",
+    "certificateIssued": false,
+    "works": []
+  },
+  {
+    "id": "NP-2026-003",
+    "name": "Самигуллина Алия",
+    "cohort": "уточняется",
+    "certificateIssued": false,
+    "works": []
+  },
+  {
+    "id": "NP-2026-004",
+    "name": "Сабирзянова Альбина",
+    "cohort": "уточняется",
+    "certificateIssued": false,
+    "works": []
+  },
+  {
+    "id": "NP-2026-005",
+    "name": "Айсылу Салахова",
+    "cohort": "уточняется",
+    "certificateIssued": false,
+    "works": []
+  },
+  {
+    "id": "NP-2026-006",
+    "name": "Рада Долгова",
+    "cohort": "уточняется",
+    "certificateIssued": false,
+    "works": []
+  },
+  {
+    "id": "NP-2026-007",
+    "name": "Регина Абуталипова",
+    "cohort": "уточняется",
+    "certificateIssued": false,
+    "works": []
+  }
+]
