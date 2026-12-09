@@ -17,9 +17,9 @@
 <div class="field"><label for="language">Язык композиции</label><select id="language"><option value="both">Русский + English</option><option value="ru">Русский</option><option value="en">English</option></select></div>
 <div class="rule"></div><h2>02 / Экспорт</h2><div class="actions"><button type="button" class="primary" id="download" disabled>PNG · 4K ↓</button><button type="button" id="copy" disabled>QR-ссылка</button></div>
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
-<p class="note">PNG формируется локально. Сейчас экспорт содержит отметку «ЧЕРНОВИК / DRAFT». Выпуск официального сертификата и запись о его выдаче пока не активированы.</p>
+<div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9</span><span class="mono warm">PREVIEW / DRAFT</span></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -28,7 +28,7 @@ const $=id=>document.getElementById(id);
 const C={ink:"#111214",paper:"#ece6da",warm:"#f2a65e",cool:"#a3c2f2",rec:"#ff5a4f",mute:"#a29d94"};
 const canvas=$("certificate"),ctx=canvas.getContext("2d",{alpha:false}),W=1920,H=1080;
 const demo={id:"DEMO-001",name:"Имя Фамилия",cohort:"",graduation_date:null};
-let records=[demo],selected=demo,fontsReady=false,qrReady=false,frame=0,admin=false,authEpoch=0;
+let records=[demo],selected=demo,fontsReady=false,qrReady=false,frame=0,admin=false,authEpoch=0,dbClient=null,registryReady=false,certificates=new Map(),issuing=false;
 function status(msg,bad=false){$("status").textContent=msg;$("status").classList.toggle("error",bad)}
 function link(id){const u=new URL("https://neuro-prod.ru/alumni/");u.searchParams.set("id",id);u.hash="catalog";return u.href}
 function font(family,size,weight=400){return weight+" "+size+"px "+family}
@@ -54,6 +54,7 @@ function qr(url){
  const code=window.qrcode(0,"M");code.addData(url);code.make();const n=code.getModuleCount(),cell=Math.floor(264/(n+8)),full=(n+8)*cell;
  const x=1502+Math.floor((276-full)/2),y=713+Math.floor((276-full)/2);ctx.fillStyle="#ffffff";ctx.fillRect(x,y,full,full);ctx.fillStyle="#111214";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(code.isDark(r,c))ctx.fillRect(x+(c+4)*cell,y+(r+4)*cell,cell,cell);
 }
+function issuedRecord(){return admin?certificates.get(selected.id)||null:null}
 function render(){
  frame=0;ctx.setTransform(2,0,0,2,0,0);pattern();
  const lang=$("language").value,en=lang==="en",both=lang==="both",ru=$("nameRu").value.trim(),latin=$("nameEn").value.trim(),cohort=$("cohort").value.trim(),id=selected.id,url=link(id);
@@ -80,20 +81,48 @@ function render(){
  ctx.save();ctx.translate(1624,400);ctx.rotate(-.16);ctx.textAlign="center";ctx.font=font(display,94,800);ctx.strokeStyle="#a3c2f242";ctx.lineWidth=1.6;ctx.strokeText("N/P",0,20);ctx.restore();
  line("VERIFY / PROFILE",1640,690,19,C.cool,mono,600,Infinity,"center");qrReady=false;try{qr(url);qrReady=true}catch(e){ctx.strokeStyle=C.rec;ctx.strokeRect(1510,720,260,260);line("QR / ERROR",1640,857,24,C.rec,mono,600,260,"center")}
  line("NEURO-PROD.RU",1640,1010,16,C.paper,mono,600,Infinity,"center");
- ctx.fillStyle="#111214e8";ctx.fillRect(1378,206,442,44);ctx.strokeStyle="#f2a65e88";ctx.strokeRect(1378,206,442,44);line("ЧЕРНОВИК / DRAFT",1599,236,18,C.warm,mono,600,410,"center");
+ if(!issuedRecord()){ctx.fillStyle="#111214e8";ctx.fillRect(1378,206,442,44);ctx.strokeStyle="#f2a65e88";ctx.strokeRect(1378,206,442,44);line("ЧЕРНОВИК / DRAFT",1599,236,18,C.warm,mono,600,410,"center");}
  line("3200K",100,1010,15,C.warm,mono,600);line("01:00:00:00  /  COURSE COMPLETE",960,1010,15,C.mute,mono,400,Infinity,"center");line("5600K",1390,1010,15,C.cool,mono,600,Infinity,"right");
- $("target").href=url;$("serial").value=id;$("download").disabled=!(fontsReady&&qrReady);$("copy").disabled=!qrReady;
+ $("target").href=url;$("serial").value=id;$("download").disabled=issuing||!(fontsReady&&qrReady);$("copy").disabled=!qrReady;updateIssueUI();
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(render)}
-function selectRecord(){selected=records.find(p=>p.id===$("profile").value)||demo;$("nameRu").value=selected.name||"";$("nameEn").value=selected===demo?"Name Surname":"";$("cohort").value=selected.cohort==="уточняется"?"":(selected.cohort||"");$("date").value=selected.graduation_date||"";schedule()}
+
+function updateIssueUI(){
+ const cert=issuedRecord(),real=admin&&selected!==demo;
+ $("previewMode").textContent=cert?"PREVIEW / ISSUED":"PREVIEW / DRAFT";
+ $("previewMode").className="mono "+(cert?"cool":"warm");
+ $("download").textContent=cert?"Скачать сертификат · PNG":"PNG · Черновик";
+ $("issue").disabled=issuing||!real||!registryReady||!!cert||!selected.published||!fontsReady||!qrReady;
+ $("profile").disabled=issuing;
+ for(const id of ["nameRu","nameEn","cohort","date","language"]){$(id).disabled=issuing||!!cert}
+ $("issueNote").textContent=cert?"Сертификат выдан. Данные зафиксированы в реестре. "+(selected.published?"QR доступен в публичном каталоге.":"Профиль скрыт: публичная проверка недоступна.") : !real?"Демонстрационный режим.":!registryReady?"Реестр ещё не настроен. Выполни SQL-миграцию.":!selected.published?"Сначала опубликуй профиль с согласия выпускника.":"Укажи дату, язык и точное имя. Выдача фиксирует данные; сначала проверь дизайн.";
+}
+function selectRecord(){selected=records.find(p=>p.id===$("profile").value)||demo;const cert=issuedRecord();$("nameRu").value=cert?.name_ru||selected.name||"";$("nameEn").value=cert?cert.name_en||"":selected===demo?"Name Surname":"";$("cohort").value=cert?.cohort||(selected.cohort==="уточняется"?"":(selected.cohort||""));$("date").value=cert?.graduation_date||selected.graduation_date||"";$("language").value=cert?.language||"both";updateIssueUI();schedule()}
 $("profile").onchange=selectRecord;["nameRu","nameEn","cohort","date","language"].forEach(id=>$(id).addEventListener("input",schedule));
+$("issue").onclick=async()=>{
+ if(issuing||!admin||!registryReady||selected===demo||!selected.published||issuedRecord()||!dbClient)return;
+ const lang=$("language").value, date=$("date").value, en=$("nameEn").value.trim(), id=selected.id, epoch=authEpoch;
+ try{
+  if($("nameRu").value.trim()!==selected.name.trim()||$("cohort").value.trim()!==String(selected.cohort||"").trim())throw Error("Сначала сохрани официальное имя и поток в CONTROL ROOM, затем обнови генератор.");
+  if(!date||!$("date").validity.valid||!selected.cohort||selected.cohort==="уточняется"||(lang!=="ru"&&!en))throw Error("Заполни поток, дату и имя для выбранного языка.");
+  render();if(!fontsReady||!qrReady)throw Error("Шрифты или QR не готовы.");
+  if(!confirm("Выдать сертификат "+id+" выпускнику "+selected.name+"? Проверь дату и написание имени. Данные будут зафиксированы."))return;
+  issuing=true;updateIssueUI();$("download").disabled=true;
+  const result=await dbClient.rpc("issue_alumni_certificate",{p_profile_id:id,p_name_en:en||null,p_date:date,p_language:lang});
+  if(epoch!==authEpoch)return;
+  if(result.error)throw result.error;
+  const cert=result.data;if(!cert||cert.profile_id!==id)throw Error("Не удалось подтвердить запись. Обнови страницу перед повторной попыткой.");
+  certificates.set(id,cert);selected.certificate_issued=true;selectRecord();status("Сертификат выдан и сохранён. Теперь можно скачать PNG без отметки черновика.");
+ }catch(e){if(epoch===authEpoch)status("Выдача не завершена: "+(e.message||String(e))+". Если запрос был отправлен, обнови страницу и проверь реестр.",true)}
+ finally{issuing=false;updateIssueUI();schedule()}
+};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(link(selected.id));status("Персональная QR-ссылка скопирована.")}catch{status("Не удалось скопировать. Открой профиль по ссылке под кнопками.",true)}};
-$("download").onclick=()=>{try{const lang=$("language").value;if((lang!=="en"&&!$("nameRu").value.trim())||(lang!=="ru"&&!$("nameEn").value.trim()))throw Error("Укажи имя для выбранного языка.");render();if(!fontsReady||!qrReady)throw Error("Шрифты или QR не готовы.");const id=selected.id;canvas.toBlob(blob=>{if(!blob){status("Не удалось сформировать PNG.",true);return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NEURO-"+id+"-DRAFT-3840x2160.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status("PNG сформирован: 3840 × 2160, черновик.")},"image/png")}catch(e){status(e.message,true)}};
-function resetProfiles(){records=[demo];const option=document.createElement("option");option.value=demo.id;option.textContent="Демонстрационный профиль";$("profile").replaceChildren(option);selectRecord();$("adminLink").hidden=false}
-async function initAuth(client){const epoch=++authEpoch;admin=false;resetProfiles();try{const s=await client.auth.getSession();if(epoch!==authEpoch)return;if(!s.data?.session)return;const u=await client.auth.getUser();if(epoch!==authEpoch)return;if(u.error||!u.data?.user)throw Error("Не удалось проверить сессию.");const role=await client.from("alumni_admins").select("user_id").eq("user_id",u.data.user.id).maybeSingle();if(epoch!==authEpoch)return;if(role.error)throw role.error;if(!role.data){status("Демонстрационный режим. Доступ к данным выпускников только у администратора.");return}const p=await client.from("alumni_profiles").select("id,name,cohort,graduation_date,certificate_issued,published").order("sort_order",{nullsFirst:false}).order("id");if(epoch!==authEpoch)return;if(p.error)throw p.error;records=[demo,...(p.data||[]).filter(r=>/^NP-\d{4}-\d{3,}$/.test(r.id))];admin=true;for(const r of records.slice(1)){const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" / "+r.id;$("profile").append(o)}$("adminLink").hidden=true;const wanted=new URLSearchParams(location.search).get("id");if(records.some(r=>r.id===wanted)){$("profile").value=wanted;selectRecord()}status("Режим администратора. Загружено выпускников: "+(records.length-1)+". Экспорт пока черновой.")}catch(e){if(epoch===authEpoch)status("Данные выпускников недоступны: "+(e.message||"проверь права администратора")+". Демонстрационный режим.",true)}}
+$("download").onclick=()=>{try{const lang=$("language").value;if((lang!=="en"&&!$("nameRu").value.trim())||(lang!=="ru"&&!$("nameEn").value.trim()))throw Error("Укажи имя для выбранного языка.");render();if(!fontsReady||!qrReady)throw Error("Шрифты или QR не готовы.");if(issuing)throw Error("Дождись завершения выдачи.");const id=selected.id,official=!!issuedRecord();canvas.toBlob(blob=>{if(!blob){status("Не удалось сформировать PNG.",true);return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NEURO-"+id+(official?"":"-DRAFT")+"-3840x2160.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status("PNG сформирован: 3840 × 2160"+(official?", выданный сертификат.":", черновик."))},"image/png")}catch(e){status(e.message,true)}};
+function resetProfiles(){registryReady=false;certificates.clear();records=[demo];const option=document.createElement("option");option.value=demo.id;option.textContent="Демонстрационный профиль";$("profile").replaceChildren(option);selectRecord();$("adminLink").hidden=false}
+async function initAuth(client){const epoch=++authEpoch;admin=false;resetProfiles();try{const s=await client.auth.getSession();if(epoch!==authEpoch)return;if(!s.data?.session)return;const u=await client.auth.getUser();if(epoch!==authEpoch)return;if(u.error||!u.data?.user)throw Error("Не удалось проверить сессию.");const role=await client.from("alumni_admins").select("user_id").eq("user_id",u.data.user.id).maybeSingle();if(epoch!==authEpoch)return;if(role.error)throw role.error;if(!role.data){status("Демонстрационный режим. Доступ к данным выпускников только у администратора.");return}const p=await client.from("alumni_profiles").select("id,name,cohort,graduation_date,certificate_issued,published").order("sort_order",{nullsFirst:false}).order("id");if(epoch!==authEpoch)return;if(p.error)throw p.error;records=[demo,...(p.data||[]).filter(r=>/^NP-\d{4}-\d{3,}$/.test(r.id))];admin=true;const registry=await client.from("alumni_certificates").select("*");if(epoch!==authEpoch)return;registryReady=!registry.error;certificates=new Map((registry.data||[]).map(row=>[row.profile_id,row]));for(const r of records.slice(1)){const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" / "+r.id;$("profile").append(o)}$("adminLink").hidden=true;const wanted=new URLSearchParams(location.search).get("id");if(records.some(r=>r.id===wanted)){$("profile").value=wanted;selectRecord()}status("Режим администратора. Загружено выпускников: "+(records.length-1)+(registryReady?". Реестр сертификатов подключён.":". Реестр недоступен — пока только черновики."));updateIssueUI();schedule()}catch(e){if(epoch===authEpoch)status("Данные выпускников недоступны: "+(e.message||"проверь права администратора")+". Демонстрационный режим.",true)}}
 async function init(){schedule();try{const fonts=[['800 103px "Unbounded"',"СЕРТИФИКАТ CERTIFICATE"],['700 76px "Unbounded"',"Имя Фамилия Name"],['500 35px "Unbounded"',"ОКОНЧАНИЕ Completion"],['500 27px "Golos Text"',"За успешное окончание Course"],['400 23px "Golos Text"',"Дата выпуска Date"],['400 18px "JetBrains Mono"',"ЧЕРНОВИК DRAFT"],['600 20px "JetBrains Mono"',"SCENE 04"]];await Promise.all(fonts.map(([f,t])=>document.fonts.load(f,t)));fontsReady=fonts.every(([f,t])=>document.fonts.check(f,t));if(!fontsReady)throw Error("Шрифты не готовы.");schedule();status(qrReady?"Демонстрационный режим. Можно экспортировать черновик.":"Демонстрационный режим. Подготовка QR…")}catch(e){status("Не удалось загрузить фирменные шрифты. Обнови страницу.",true)}
  if(location.protocol!=="https:"||!window.supabase)return;
- const client=window.supabase.createClient("https://dbndcyncbzyfqajofagb.supabase.co","sb_publishable_HzRT3FZtU5Ob7zWjaq_RlQ_b5rdBZmI");client.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){authEpoch++;admin=false;resetProfiles();status("Сессия завершена. Демонстрационный режим.")}else if(event==="SIGNED_IN")setTimeout(()=>{if(!admin)initAuth(client)},0)});await initAuth(client)
+ const client=dbClient=window.supabase.createClient("https://dbndcyncbzyfqajofagb.supabase.co","sb_publishable_HzRT3FZtU5Ob7zWjaq_RlQ_b5rdBZmI");client.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){authEpoch++;admin=false;resetProfiles();status("Сессия завершена. Демонстрационный режим.")}else if(event==="SIGNED_IN")setTimeout(()=>{if(!admin)initAuth(client)},0)});await initAuth(client)
 }
 init();
 </script></body></html>
