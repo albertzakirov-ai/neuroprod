@@ -15,11 +15,11 @@
 <div class="field"><label for="date">Дата окончания курса</label><input id="date" type="date" min="2000-01-01" max="2099-12-31"></div>
 <div class="field"><label for="serial">Номер сертификата (ID профиля)</label><input id="serial" readonly value="DEMO-001"></div>
 <input id="language" type="hidden" value="ru"><p class="note">Одна запись в реестре, две отдельные языковые версии. Переключатель над сертификатом.</p>
-<div id="signaturePanel" hidden><div class="rule"></div><h2>Подпись автора</h2><div class="field"><label for="signatureFile">Твоя подпись · PNG без фона</label><input id="signatureFile" type="file" accept="image/png"><small class="note" style="margin:0">До 5 МБ. Прозрачный фон обязателен. Цвет подписи можно выбрать ниже. Файл остаётся в памяти этой вкладки, не загружается на сервер.</small><label for="signatureColor">Цвет подписи</label><select id="signatureColor"><option value="blue" selected>Фирменный голубой</option><option value="white">Тёплый белый</option></select><button type="button" id="signatureClear" disabled>Убрать подпись</button><span id="signatureStatus" class="note" role="status">Подпись не загружена.</span></div></div><div class="rule"></div><h2>02 / Экспорт</h2><div class="actions"><button type="button" class="primary" id="download" disabled>PNG · 4K ↓</button><button type="button" id="copy" disabled>QR-ссылка</button></div>
+<div id="signaturePanel" hidden><div class="rule"></div><h2>Подпись автора</h2><div class="field"><label for="signatureFile">Твоя подпись · PNG без фона</label><input id="signatureFile" type="file" accept="image/png"><small class="note" style="margin:0">PNG до 5 МБ. Загрузи файл один раз и нажми «Сохранить в закрытом хранилище». Доступ только у твоего аккаунта администратора.</small><label style="display:flex;align-items:center;gap:8px;color:var(--paper)"><input id="signatureEnabled" type="checkbox" checked style="width:auto">Поставить подпись</label><label for="signatureColor">Цвет подписи</label><select id="signatureColor"><option value="blue" selected>Фирменный голубой</option><option value="white">Тёплый белый</option></select><button type="button" class="primary" id="signatureSave" disabled>Сохранить в закрытом хранилище</button><button type="button" id="signatureClear" disabled>Удалить сохранённую подпись</button><span id="signatureStatus" class="note" role="status">Подпись не загружена.</span></div></div><div class="rule"></div><h2>02 / Экспорт</h2><div class="actions"><button type="button" class="primary" id="download" disabled>PNG · 4K ↓</button><button type="button" id="copy" disabled>QR-ссылка</button></div>
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 07</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 08</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -28,7 +28,8 @@ const $=id=>document.getElementById(id);
 const C={ink:"#111214",paper:"#ece6da",warm:"#f2a65e",cool:"#a3c2f2",rec:"#ff5a4f",mute:"#a29d94"};
 const canvas=$("certificate"),ctx=canvas.getContext("2d",{alpha:false}),W=1920,H=1080;
 const demo={id:"DEMO-001",name:"Имя Фамилия",cohort:"",graduation_date:null};
-let records=[demo],selected=demo,fontsReady=false,qrReady=false,frame=0,admin=false,authEpoch=0,dbClient=null,registryReady=false,certificates=new Map(),issuing=false,design="minimal",signatureImage=null,signatureVersion=0,signatureLoading=false;
+let records=[demo],selected=demo,fontsReady=false,qrReady=false,frame=0,admin=false,authEpoch=0,dbClient=null,registryReady=false,certificates=new Map(),issuing=false,design="minimal",signatureImage=null,signatureVersion=0,signatureLoading=false,signatureOwner=null,signatureSaved=false;
+const SIGNATURE_BUCKET="certificate-signatures";
 function status(msg,bad=false){$("status").textContent=msg;$("status").classList.toggle("error",bad)}
 function link(id){const u=new URL("https://neuro-prod.ru/alumni/");u.searchParams.set("id",id);u.hash="catalog";return u.href}
 function font(family,size,weight=400){return weight+" "+size+"px "+family}
@@ -118,32 +119,27 @@ function renderOriginal(){
 
 
 function drawSignature(x,baseline,maxW,maxH){
- if(!admin||!signatureImage)return;
+ if(!admin||!signatureImage||!$("signatureEnabled").checked)return;
  const scale=Math.min(maxW/signatureImage.width,maxH/signatureImage.height);
  const w=signatureImage.width*scale,h=signatureImage.height*scale;
  ctx.drawImage(signatureImage,x,baseline-h,w,h);
 }
-function clearSignature(){
- signatureVersion++;signatureImage=null;signatureLoading=false;
- $("signatureFile").value="";$("signatureStatus").textContent="Подпись не загружена.";
- updateIssueUI();schedule();
-}
-$("signatureClear").onclick=()=>{if(!issuing)clearSignature()};
-$("signatureColor").onchange=()=>{if(!admin||issuing)return;if(signatureImage){const g=signatureImage.getContext("2d");g.globalCompositeOperation="source-in";g.fillStyle=$("signatureColor").value==="blue"?C.cool:C.paper;g.fillRect(0,0,signatureImage.width,signatureImage.height);g.globalCompositeOperation="source-over"}schedule()};
-$("signatureFile").onchange=async()=>{
- if(!admin||issuing)return;
- const file=$("signatureFile").files?.[0];if(!file)return;
- const token=++signatureVersion,epoch=authEpoch;
- signatureLoading=true;updateIssueUI();$("signatureStatus").textContent="Обрабатываем PNG…";
- let bitmap=null;
+
+function signaturePath(){return signatureOwner?signatureOwner+"/signature.png":null}
+function signatureCurrent(token,epoch){return token===signatureVersion&&epoch===authEpoch&&admin}
+function signatureMessage(message){$("signatureStatus").textContent=message}
+function clearSignature(){signatureVersion++;signatureImage=null;signatureLoading=false;signatureSaved=false;signatureOwner=null;$("signatureFile").value="";$("signatureEnabled").checked=true;signatureMessage("Подпись не загружена.");updateIssueUI();schedule()}
+function tintSignature(canvas){const g=canvas.getContext("2d");g.globalCompositeOperation="source-in";g.fillStyle=$("signatureColor").value==="blue"?C.cool:C.paper;g.fillRect(0,0,canvas.width,canvas.height);g.globalCompositeOperation="source-over"}
+$("signatureColor").onchange=()=>{if(!admin||issuing||signatureLoading)return;if(signatureImage)tintSignature(signatureImage);schedule()};
+$("signatureEnabled").onchange=()=>{if(admin&&!issuing)schedule()};
+async function decodeSignature(file){
+ if(file.size>5*1024*1024)throw Error("Нужен PNG до 5 МБ.");
+ const bytes=new Uint8Array(await file.slice(0,24).arrayBuffer());
+ if(bytes.length!==24||[137,80,78,71,13,10,26,10].some((v,i)=>bytes[i]!==v)||String.fromCharCode(...bytes.slice(12,16))!=="IHDR")throw Error("Некорректный PNG.");
+ const header=new DataView(bytes.buffer),w=header.getUint32(16),h=header.getUint32(20);
+ if(!w||!h||w>6000||h>6000||w*h>16000000)throw Error("Слишком большое изображение. Уменьши его до 3000 × 3000.");
+ const bitmap=await createImageBitmap(file);
  try{
-  if(file.type!=="image/png"||file.size>5*1024*1024)throw Error("Нужен PNG до 5 МБ.");
-  const bytes=new Uint8Array(await file.slice(0,24).arrayBuffer());
-  if(bytes.length!==24||[137,80,78,71,13,10,26,10].some((v,i)=>bytes[i]!==v)||String.fromCharCode(...bytes.slice(12,16))!=="IHDR")throw Error("Некорректный PNG.");
-  const header=new DataView(bytes.buffer),w=header.getUint32(16),h=header.getUint32(20);
-  if(!w||!h||w>6000||h>6000||w*h>16000000)throw Error("Слишком большое изображение. Уменьши его до 3000 × 3000.");
-  bitmap=await createImageBitmap(file);
-  if(token!==signatureVersion||epoch!==authEpoch||!admin)return;
   const factor=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
   const temp=document.createElement("canvas");temp.width=Math.max(1,Math.round(bitmap.width*factor));temp.height=Math.max(1,Math.round(bitmap.height*factor));
   const g=temp.getContext("2d",{willReadFrequently:true});g.drawImage(bitmap,0,0,temp.width,temp.height);
@@ -154,11 +150,61 @@ $("signatureFile").onchange=async()=>{
   if(ink<8||maxX<minX||maxY<minY)throw Error("Подпись не найдена.");
   minX=Math.max(0,minX-3);minY=Math.max(0,minY-3);maxX=Math.min(temp.width-1,maxX+3);maxY=Math.min(temp.height-1,maxY+3);
   const cropped=document.createElement("canvas");cropped.width=maxX-minX+1;cropped.height=maxY-minY+1;
-  const cg=cropped.getContext("2d");cg.drawImage(temp,minX,minY,cropped.width,cropped.height,0,0,cropped.width,cropped.height);
-  cg.globalCompositeOperation="source-in";cg.fillStyle=$("signatureColor").value==="blue"?C.cool:C.paper;cg.fillRect(0,0,cropped.width,cropped.height);cg.globalCompositeOperation="source-over";
-  signatureImage=cropped;$("signatureStatus").textContent="Подпись добавлена. Проверь предпросмотр.";
- }catch(e){if(token===signatureVersion&&epoch===authEpoch){$("signatureStatus").textContent=e.message||"Не удалось прочитать PNG.";}}
- finally{bitmap?.close();if(token===signatureVersion){signatureLoading=false;$("signatureFile").value="";updateIssueUI();schedule()}}
+  cropped.getContext("2d").drawImage(temp,minX,minY,cropped.width,cropped.height,0,0,cropped.width,cropped.height);
+  tintSignature(cropped);return cropped;
+ }finally{bitmap.close()}
+}
+async function loadStoredSignature(){
+ if(!admin||!dbClient||!signaturePath())return;
+ const token=++signatureVersion,epoch=authEpoch,owner=signatureOwner,path=signaturePath();
+ signatureLoading=true;updateIssueUI();signatureMessage("Проверяем закрытое хранилище…");
+ try{
+  const bucket=dbClient.storage.from(SIGNATURE_BUCKET);
+  const listing=await bucket.list(owner,{limit:10,search:"signature.png"});
+  if(!signatureCurrent(token,epoch))return;
+  if(listing.error)throw listing.error;
+  if(!listing.data?.some(item=>item.name==="signature.png")){signatureSaved=false;signatureMessage("Сохранённой подписи пока нет. Загрузи PNG.");return}
+  signatureSaved=true;
+  const {data,error}=await bucket.download(path);
+  if(!signatureCurrent(token,epoch))return;
+  if(error)throw error;
+  const img=await decodeSignature(data);
+  if(!signatureCurrent(token,epoch))return;
+  signatureImage=img;$("signatureEnabled").checked=true;signatureMessage("Сохранённая подпись загружена. Применяется ко всем выпускникам.");
+ }catch(e){if(signatureCurrent(token,epoch))signatureMessage("Закрытое хранилище недоступно: "+(e.message||"проверь настройку SQL"))}
+ finally{if(signatureCurrent(token,epoch)){signatureLoading=false;updateIssueUI();schedule()}}
+}
+$("signatureFile").onchange=async()=>{
+ if(!admin||issuing||signatureLoading)return;
+ const file=$("signatureFile").files?.[0];if(!file)return;
+ const token=++signatureVersion,epoch=authEpoch;
+ signatureLoading=true;updateIssueUI();signatureMessage("Обрабатываем PNG…");
+ try{const img=await decodeSignature(file);if(!signatureCurrent(token,epoch))return;signatureImage=img;$("signatureEnabled").checked=true;signatureMessage("Подпись добавлена в предпросмотр. Сохрани её для следующих входов.")}
+ catch(e){if(signatureCurrent(token,epoch))signatureMessage(e.message||"Не удалось прочитать PNG.")}
+ finally{if(signatureCurrent(token,epoch)){signatureLoading=false;$("signatureFile").value="";updateIssueUI();schedule()}}
+};
+$("signatureSave").onclick=async()=>{
+ if(!admin||issuing||signatureLoading||!signatureImage||!signaturePath())return;
+ if(!confirm("Сохранить эту подпись в закрытом хранилище твоего аккаунта?"))return;
+ const token=++signatureVersion,epoch=authEpoch,path=signaturePath();
+ signatureLoading=true;updateIssueUI();signatureMessage("Сохраняем подпись…");
+ try{
+  const blob=await new Promise(resolve=>signatureImage.toBlob(resolve,"image/png"));if(!blob||blob.size>5*1024*1024)throw Error("Не удалось подготовить PNG.");
+  if(!signatureCurrent(token,epoch))return;
+  const {error}=await dbClient.storage.from(SIGNATURE_BUCKET).upload(path,blob,{contentType:"image/png",cacheControl:"0",upsert:true});
+  if(!signatureCurrent(token,epoch))return;if(error)throw error;
+  signatureSaved=true;signatureMessage("Подпись сохранена. При следующем входе загрузится автоматически.");
+ }catch(e){if(signatureCurrent(token,epoch))signatureMessage("Не удалось сохранить: "+(e.message||String(e)))}
+ finally{if(signatureCurrent(token,epoch)){signatureLoading=false;updateIssueUI();schedule()}}
+};
+$("signatureClear").onclick=async()=>{
+ if(!admin||issuing||signatureLoading||!signaturePath())return;
+ if(!confirm("Удалить сохранённую подпись из закрытого хранилища и текущего предпросмотра?"))return;
+ const token=++signatureVersion,epoch=authEpoch,path=signaturePath();
+ signatureLoading=true;updateIssueUI();
+ try{const {error}=await dbClient.storage.from(SIGNATURE_BUCKET).remove([path]);if(!signatureCurrent(token,epoch))return;if(error)throw error;signatureSaved=false;signatureImage=null;signatureMessage("Подпись удалена.")}
+ catch(e){if(signatureCurrent(token,epoch))signatureMessage("Не удалось удалить: "+(e.message||String(e)))}
+ finally{if(signatureCurrent(token,epoch)){signatureLoading=false;updateIssueUI();schedule()}}
 };
 // Keep a long recipient name readable without squeezing it into tiny type.
 function recipientName(value){
@@ -215,7 +261,7 @@ function setLanguage(lang){if(issuing)return;const cert=issuedRecord();if(lang==
 $("langRu").onclick=()=>setLanguage("ru");$("langEn").onclick=()=>setLanguage("en");
 function updateIssueUI(){
  const cert=issuedRecord(),real=admin&&selected!==demo;
- $("signaturePanel").hidden=!admin;$("signatureColor").disabled=issuing||signatureLoading||!admin;$("signatureFile").disabled=issuing||signatureLoading||!admin;$("signatureClear").disabled=issuing||!admin||(!signatureImage&&!signatureLoading);
+ $("signaturePanel").hidden=!admin;$("signatureColor").disabled=issuing||signatureLoading||!admin;$("signatureFile").disabled=issuing||signatureLoading||!admin;$("signatureEnabled").disabled=issuing||signatureLoading||!admin||!signatureImage;$("signatureSave").disabled=issuing||signatureLoading||!admin||!signatureImage||!signatureOwner;$("signatureClear").disabled=issuing||signatureLoading||!admin||(!signatureSaved&&!signatureImage);
  $("previewMode").textContent=cert?"PREVIEW / ISSUED":"PREVIEW / DRAFT";
  $("previewMode").className="mono "+(cert?"cool":"warm");
  const lang=$("language").value;
@@ -250,7 +296,7 @@ $("issue").onclick=async()=>{
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(link(selected.id));status("Персональная QR-ссылка скопирована.")}catch{status("Не удалось скопировать. Открой профиль по ссылке под кнопками.",true)}};
 $("download").onclick=()=>{try{const lang=$("language").value;if((lang!=="en"&&!$("nameRu").value.trim())||(lang!=="ru"&&!$("nameEn").value.trim()))throw Error("Укажи имя для выбранного языка.");render();if(!fontsReady||!qrReady)throw Error("Шрифты или QR не готовы.");if(issuing||signatureLoading)throw Error("Дождись завершения текущей операции.");const id=selected.id,official=!!issuedRecord(),template=design;canvas.toBlob(blob=>{if(!blob){status("Не удалось сформировать PNG.",true);return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NEURO-"+id+"-"+lang.toUpperCase()+"-"+template.toUpperCase()+(official?"":"-DRAFT")+"-3840x2160.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status("PNG сформирован: 3840 × 2160"+(official?", выданный сертификат.":", черновик."))},"image/png")}catch(e){status(e.message,true)}};
 function resetProfiles(){clearSignature();registryReady=false;certificates.clear();records=[demo];const option=document.createElement("option");option.value=demo.id;option.textContent="Демонстрационный профиль";$("profile").replaceChildren(option);selectRecord();$("adminLink").hidden=false}
-async function initAuth(client){const epoch=++authEpoch;admin=false;resetProfiles();try{const s=await client.auth.getSession();if(epoch!==authEpoch)return;if(!s.data?.session)return;const u=await client.auth.getUser();if(epoch!==authEpoch)return;if(u.error||!u.data?.user)throw Error("Не удалось проверить сессию.");const role=await client.from("alumni_admins").select("user_id").eq("user_id",u.data.user.id).maybeSingle();if(epoch!==authEpoch)return;if(role.error)throw role.error;if(!role.data){status("Демонстрационный режим. Доступ к данным выпускников только у администратора.");return}const p=await client.from("alumni_profiles").select("id,name,cohort,graduation_date,certificate_issued,published").order("sort_order",{nullsFirst:false}).order("id");if(epoch!==authEpoch)return;if(p.error)throw p.error;records=[demo,...(p.data||[]).filter(r=>/^NP-\d{4}-\d{3,}$/.test(r.id))];admin=true;const registry=await client.from("alumni_certificates").select("*");if(epoch!==authEpoch)return;registryReady=!registry.error;certificates=new Map((registry.data||[]).map(row=>[row.profile_id,row]));for(const r of records.slice(1)){const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" / "+r.id;$("profile").append(o)}$("adminLink").hidden=true;const wanted=new URLSearchParams(location.search).get("id");if(records.some(r=>r.id===wanted)){$("profile").value=wanted;selectRecord()}status("Режим администратора. Загружено выпускников: "+(records.length-1)+(registryReady?". Реестр сертификатов подключён.":". Реестр недоступен — пока только черновики."));updateIssueUI();schedule()}catch(e){if(epoch===authEpoch)status("Данные выпускников недоступны: "+(e.message||"проверь права администратора")+". Демонстрационный режим.",true)}}
+async function initAuth(client){const epoch=++authEpoch;admin=false;resetProfiles();try{const s=await client.auth.getSession();if(epoch!==authEpoch)return;if(!s.data?.session)return;const u=await client.auth.getUser();if(epoch!==authEpoch)return;if(u.error||!u.data?.user)throw Error("Не удалось проверить сессию.");const role=await client.from("alumni_admins").select("user_id").eq("user_id",u.data.user.id).maybeSingle();if(epoch!==authEpoch)return;if(role.error)throw role.error;if(!role.data){status("Демонстрационный режим. Доступ к данным выпускников только у администратора.");return}const p=await client.from("alumni_profiles").select("id,name,cohort,graduation_date,certificate_issued,published").order("sort_order",{nullsFirst:false}).order("id");if(epoch!==authEpoch)return;if(p.error)throw p.error;records=[demo,...(p.data||[]).filter(r=>/^NP-\d{4}-\d{3,}$/.test(r.id))];admin=true;signatureOwner=u.data.user.id;const registry=await client.from("alumni_certificates").select("*");if(epoch!==authEpoch)return;registryReady=!registry.error;certificates=new Map((registry.data||[]).map(row=>[row.profile_id,row]));for(const r of records.slice(1)){const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" / "+r.id;$("profile").append(o)}$("adminLink").hidden=true;const wanted=new URLSearchParams(location.search).get("id");if(records.some(r=>r.id===wanted)){$("profile").value=wanted;selectRecord()}status("Режим администратора. Загружено выпускников: "+(records.length-1)+(registryReady?". Реестр сертификатов подключён.":". Реестр недоступен — пока только черновики."));updateIssueUI();schedule();await loadStoredSignature()}catch(e){if(epoch===authEpoch)status("Данные выпускников недоступны: "+(e.message||"проверь права администратора")+". Демонстрационный режим.",true)}}
 async function init(){schedule();try{const fonts=[['800 108px "Unbounded"',"CERTIFICATE СЕРТИФИКАТ NEURO ПРОДАКШН"],['700 78px "Unbounded"',"Имя Фамилия Name Surname"],['500 49px "Unbounded"',"ОКОНЧАНИИ COMPLETION"],['500 39px "Golos Text"',"Имя Фамилия За успешное окончание Course"],['400 25px "Golos Text"',"Дата выпуска Date"],['400 18px "JetBrains Mono"',"ЧЕРНОВИК DRAFT"],['600 23px "JetBrains Mono"',"SCENE 04 ПОТОК ВЫПУСК"]];const loaded=await Promise.all(fonts.map(([f,t])=>document.fonts.load(f,t)));fontsReady=loaded.every(faces=>faces.length>0&&faces.every(face=>face.status==="loaded"))&&fonts.every(([f,t])=>document.fonts.check(f,t));if(!fontsReady)throw Error("Шрифты не готовы.");schedule();status(qrReady?"Демонстрационный режим. Можно экспортировать черновик.":"Демонстрационный режим. Подготовка QR…")}catch(e){status("Не удалось загрузить фирменные шрифты. Обнови страницу.",true)}
  if(location.protocol!=="https:"||!window.supabase)return;
  const client=dbClient=window.supabase.createClient("https://dbndcyncbzyfqajofagb.supabase.co","sb_publishable_HzRT3FZtU5Ob7zWjaq_RlQ_b5rdBZmI");client.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){authEpoch++;admin=false;resetProfiles();status("Сессия завершена. Демонстрационный режим.")}else if(event==="SIGNED_IN")setTimeout(()=>{if(!admin)initAuth(client)},0)});await initAuth(client)
