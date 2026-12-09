@@ -19,7 +19,7 @@
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 11</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 12</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -243,13 +243,8 @@ $("signatureClear").onclick=async()=>{
 };
 // Keep a long recipient name readable without squeezing it into tiny type.
 function recipientName(value){
- const t=value||"—",max=1265;ctx.font=font(display,110,700);
- if(ctx.measureText(t).width<=max){line(t,96,623,110,C.paper,display,700,max);return}
- const words=t.split(/\s+/);let best=null;
- if(words.length>1){for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(" "),b=words.slice(i).join(" ");const width=Math.max(ctx.measureText(a).width,ctx.measureText(b).width);if(!best||width<best.width)best={a,b,width}}}
- // Only wrap when the normal single line would become notably small.
- if(best&&ctx.measureText(t).width>max*1.35){line(best.a,96,572,88,C.paper,display,700,max);line(best.b,96,666,88,C.paper,display,700,max)}
- else line(t,96,623,110,C.paper,display,700,max);
+ // One line for every recipient; long names shrink to fit the left panel.
+ line(value||"—",102,600,76,C.paper,display,700,1240);
 }
 function renderMinimal(){
  frame=0;ctx.setTransform(2,0,0,2,0,0);pattern(true);
@@ -274,7 +269,7 @@ function renderMinimal(){
   "искусственного интеллекта — от разработки концепции и режиссуры",
   "до финального постпродакшна."
  ];
- // Keep the text at a consistent size, with a safe gap below two-line names.
+ // Keep the description comfortably below the single-line recipient name.
  const descriptionSize=26,descriptionStep=30,descriptionStart=description.length===4?704:714;
  ctx.font=font(body,descriptionSize,500);
  const widest=Math.max(...description.map(t=>ctx.measureText(t).width));
