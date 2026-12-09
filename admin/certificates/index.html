@@ -15,11 +15,11 @@
 <div class="field"><label for="date">Дата окончания курса</label><input id="date" type="date" min="2000-01-01" max="2099-12-31"></div>
 <div class="field"><label for="serial">Номер сертификата (ID профиля)</label><input id="serial" readonly value="DEMO-001"></div>
 <input id="language" type="hidden" value="ru"><p class="note">Одна запись в реестре, две отдельные языковые версии. Переключатель над сертификатом.</p>
-<div id="signaturePanel" hidden><div class="rule"></div><h2>Подпись автора</h2><div class="field"><label for="signatureFile">Твоя подпись · PNG без фона</label><input id="signatureFile" type="file" accept="image/png"><small class="note" style="margin:0">До 5 МБ. Прозрачный фон обязателен. Цвет штриха будет светлым. Файл остаётся в памяти этой вкладки, не загружается на сервер.</small><button type="button" id="signatureClear" disabled>Убрать подпись</button><span id="signatureStatus" class="note" role="status">Подпись не загружена.</span></div></div><div class="rule"></div><h2>02 / Экспорт</h2><div class="actions"><button type="button" class="primary" id="download" disabled>PNG · 4K ↓</button><button type="button" id="copy" disabled>QR-ссылка</button></div>
+<div id="signaturePanel" hidden><div class="rule"></div><h2>Подпись автора</h2><div class="field"><label for="signatureFile">Твоя подпись · PNG без фона</label><input id="signatureFile" type="file" accept="image/png"><small class="note" style="margin:0">До 5 МБ. Прозрачный фон обязателен. Цвет подписи можно выбрать ниже. Файл остаётся в памяти этой вкладки, не загружается на сервер.</small><label for="signatureColor">Цвет подписи</label><select id="signatureColor"><option value="blue" selected>Фирменный голубой</option><option value="white">Тёплый белый</option></select><button type="button" id="signatureClear" disabled>Убрать подпись</button><span id="signatureStatus" class="note" role="status">Подпись не загружена.</span></div></div><div class="rule"></div><h2>02 / Экспорт</h2><div class="actions"><button type="button" class="primary" id="download" disabled>PNG · 4K ↓</button><button type="button" id="copy" disabled>QR-ссылка</button></div>
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 06</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 07</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -129,6 +129,7 @@ function clearSignature(){
  updateIssueUI();schedule();
 }
 $("signatureClear").onclick=()=>{if(!issuing)clearSignature()};
+$("signatureColor").onchange=()=>{if(!admin||issuing)return;if(signatureImage){const g=signatureImage.getContext("2d");g.globalCompositeOperation="source-in";g.fillStyle=$("signatureColor").value==="blue"?C.cool:C.paper;g.fillRect(0,0,signatureImage.width,signatureImage.height);g.globalCompositeOperation="source-over"}schedule()};
 $("signatureFile").onchange=async()=>{
  if(!admin||issuing)return;
  const file=$("signatureFile").files?.[0];if(!file)return;
@@ -154,7 +155,7 @@ $("signatureFile").onchange=async()=>{
   minX=Math.max(0,minX-3);minY=Math.max(0,minY-3);maxX=Math.min(temp.width-1,maxX+3);maxY=Math.min(temp.height-1,maxY+3);
   const cropped=document.createElement("canvas");cropped.width=maxX-minX+1;cropped.height=maxY-minY+1;
   const cg=cropped.getContext("2d");cg.drawImage(temp,minX,minY,cropped.width,cropped.height,0,0,cropped.width,cropped.height);
-  cg.globalCompositeOperation="source-in";cg.fillStyle=C.paper;cg.fillRect(0,0,cropped.width,cropped.height);cg.globalCompositeOperation="source-over";
+  cg.globalCompositeOperation="source-in";cg.fillStyle=$("signatureColor").value==="blue"?C.cool:C.paper;cg.fillRect(0,0,cropped.width,cropped.height);cg.globalCompositeOperation="source-over";
   signatureImage=cropped;$("signatureStatus").textContent="Подпись добавлена. Проверь предпросмотр.";
  }catch(e){if(token===signatureVersion&&epoch===authEpoch){$("signatureStatus").textContent=e.message||"Не удалось прочитать PNG.";}}
  finally{bitmap?.close();if(token===signatureVersion){signatureLoading=false;$("signatureFile").value="";updateIssueUI();schedule()}}
@@ -214,7 +215,7 @@ function setLanguage(lang){if(issuing)return;const cert=issuedRecord();if(lang==
 $("langRu").onclick=()=>setLanguage("ru");$("langEn").onclick=()=>setLanguage("en");
 function updateIssueUI(){
  const cert=issuedRecord(),real=admin&&selected!==demo;
- $("signaturePanel").hidden=!admin;$("signatureFile").disabled=issuing||signatureLoading||!admin;$("signatureClear").disabled=issuing||!admin||(!signatureImage&&!signatureLoading);
+ $("signaturePanel").hidden=!admin;$("signatureColor").disabled=issuing||signatureLoading||!admin;$("signatureFile").disabled=issuing||signatureLoading||!admin;$("signatureClear").disabled=issuing||!admin||(!signatureImage&&!signatureLoading);
  $("previewMode").textContent=cert?"PREVIEW / ISSUED":"PREVIEW / DRAFT";
  $("previewMode").className="mono "+(cert?"cool":"warm");
  const lang=$("language").value;
