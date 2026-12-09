@@ -19,7 +19,7 @@
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 10</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 11</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -264,7 +264,22 @@ function renderMinimal(){
  line(en?"OF COMPLETION":"ОБ ОКОНЧАНИИ КУРСА",102,372,33,C.cool,display,500,1250);
  line(en?"AWARDED TO":"ВЫДАН",102,477,20,C.warm,mono,600);
  recipientName(name);
- line(en?"For successfully completing the NEURO/PRODUCTION course.":"За успешное окончание курса «НЕЙРО/ПРОДАКШН».",102,714,30,C.paper,body,500,1255);
+ const description=en?[
+  "For successfully completing the NEURO/PRODUCTION course",
+  "and mastering AI-powered video production techniques —",
+  "from concept development and directing to final post-production."
+ ]:[
+  "За успешное прохождение авторского курса «НЕЙРО/ПРОДАКШН»",
+  "и освоение технологий создания видеоконтента с использованием",
+  "искусственного интеллекта — от разработки концепции и режиссуры",
+  "до финального постпродакшна."
+ ];
+ // Keep the text at a consistent size, with a safe gap below two-line names.
+ const descriptionSize=26,descriptionStep=30,descriptionStart=description.length===4?704:714;
+ ctx.font=font(body,descriptionSize,500);
+ const widest=Math.max(...description.map(t=>ctx.measureText(t).width));
+ const fittedSize=descriptionSize*Math.min(1,1255/widest);
+ description.forEach((t,i)=>line(t,102,descriptionStart+i*descriptionStep,fittedSize,C.paper,body,500,1255));
  // Footer metadata aligned in a single calm row.
  stroke(102,812,1360,812,"#ece6da36",1.3);
  stroke(102,889,430,889,"#ece6da70",1.4);drawSignature(108,884,310,64);
