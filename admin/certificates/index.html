@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;800&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{--ink:#111214;--paper:#ece6da;--warm:#f2a65e;--cool:#a3c2f2;--rec:#ff5a4f;--mute:#a29d94;--line:#ece6da25;--panel:#18191c;--display:Unbounded,Arial,sans-serif;--mono:"JetBrains Mono",monospace;color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--ink);color:var(--paper);font:14px/1.5 "Golos Text",Arial,sans-serif}a{color:inherit}header{border-bottom:1px solid var(--line)}.wrap{max-width:1520px;margin:auto;padding-inline:clamp(16px,3vw,48px)}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap}.brand{font:800 13px var(--display);text-decoration:none}.brand i{font-style:normal;color:var(--warm)}.mono{font:400 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase}.warm{color:var(--warm)}.cool{color:var(--cool)}.muted{color:var(--mute)}.hero{background:radial-gradient(at 0% 0%,#f2a65e21,transparent 55%),radial-gradient(at 100% 100%,#a3c2f221,transparent 55%);border-bottom:1px solid var(--line);padding-block:26px}.hero h1{font:800 clamp(24px,4.4vw,48px)/1.13 var(--display);letter-spacing:-.04em;margin:8px 0}.hero h1 span{color:transparent;-webkit-text-stroke:1px var(--paper)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rec);margin-right:8px}.main{padding-block:22px 48px}.grid{display:grid;grid-template-columns: minmax(265px,330px) minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:17px}.panel h2{font:700 15px var(--display);margin:0 0 16px}.field{display:grid;gap:5px;margin-bottom:12px}.field label{color:var(--mute);font-size:12px}input,select,button{font:inherit}input,select{width:100%;min-width:0;background:var(--ink);color:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px}button,.btn{border:1px solid var(--line);background:transparent;color:var(--paper);padding:10px 12px;border-radius:4px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}button:hover,.btn:hover{border-color:var(--warm)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--paper);color:var(--ink);font-weight:600}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions>*{flex:1}.status{border-left:2px solid var(--cool);background:#a3c2f211;padding:12px;margin:0 0 16px;overflow-wrap:anywhere}.status.error{border-color:var(--rec);background:#ff5a4f10}.preview{min-width:0}.stage{background:#090a0b;border:1px solid var(--line);padding:clamp(6px,1vw,16px)}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111214}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}.note{font-size:12px;color:var(--mute);margin:12px 0;overflow-wrap:anywhere}.rule{height:1px;background:var(--line);margin:16px 0}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cool);outline-offset:3px}footer{border-top:1px solid var(--line);padding-block:20px}@media(max-width:850px){.grid{grid-template-columns:1fr}.preview{grid-row:1}.bar{padding-block:10px}}
-</style></head>
+.language-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:5px;background:var(--ink)}.language-switch button{font:600 12px "Golos Text",Arial,sans-serif;border:1px solid transparent;padding:8px 13px}.language-switch button[aria-pressed="true"]{color:var(--ink);background:var(--paper)}.language-switch button[aria-pressed="false"]:hover{border-color:var(--cool)}@media(max-width:600px){.language-switch{width:100%}.language-switch button{flex:1}}</style></head>
 <body><header><div class="wrap bar"><a class="brand" href="../../">НЕЙРО<i>/</i>ПРОДАКШН</a><a href="../" class="mono muted">← CONTROL ROOM</a><a href="../../alumni/" class="mono muted">ALUMNI ↗</a></div></header>
 <section class="hero"><div class="wrap"><div class="mono warm"><span class="dot"></span>REC / CERTIFICATE DESIGN <span class="cool"> · 3200K — 5600K</span></div><h1>CERTIFICATE <span>STUDIO.</span></h1><p class="muted">Именные сертификаты · International / RU / EN · 4K UHD · 16:9</p></div></section>
 <main class="wrap main"><div id="status" class="status" role="status" aria-live="polite">Загрузка генератора…</div><div class="grid">
@@ -14,12 +14,12 @@
 <div class="field"><label for="cohort">Поток / версия курса</label><input id="cohort" maxlength="24" placeholder="Например, 3.0"></div>
 <div class="field"><label for="date">Дата окончания курса</label><input id="date" type="date" min="2000-01-01" max="2099-12-31"></div>
 <div class="field"><label for="serial">Номер сертификата (ID профиля)</label><input id="serial" readonly value="DEMO-001"></div>
-<div class="field"><label for="language">Язык композиции</label><select id="language"><option value="both">International · English + Русский</option><option value="ru">Русский</option><option value="en">English</option></select></div>
+<input id="language" type="hidden" value="ru"><p class="note">Одна запись в реестре, две отдельные языковые версии. Переключатель над сертификатом.</p>
 <div class="rule"></div><h2>02 / Экспорт</h2><div class="actions"><button type="button" class="primary" id="download" disabled>PNG · 4K ↓</button><button type="button" id="copy" disabled>QR-ссылка</button></div>
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -40,13 +40,15 @@ function pattern(){
  ctx.fillStyle=C.ink;ctx.fillRect(0,0,W,H);
  let g=ctx.createRadialGradient(65,40,0,65,40,1050);g.addColorStop(0,"#77502b55");g.addColorStop(1,"#11121400");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  g=ctx.createRadialGradient(1850,1010,0,1850,1010,1100);g.addColorStop(0,"#47658b66");g.addColorStop(1,"#11121400");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.save();ctx.beginPath();ctx.rect(1405,185,470,830);ctx.clip();
- for(let i=0;i<12;i++){ctx.beginPath();ctx.arc(1640,435,86+i*29,0,Math.PI*2);ctx.strokeStyle=i%3===0?"#a3c2f24c":"#ece6da1d";ctx.lineWidth=i%3===0?2:1;ctx.stroke()}
- for(let x=1420;x<W;x+=38)stroke(x,185,x,1015,"#ece6da13");for(let y=195;y<1015;y+=38)stroke(1405,y,1875,y,"#ece6da13");
- stroke(1640,185,1640,1015,"#a3c2f244");stroke(1405,435,1875,435,"#a3c2f244");
- for(let i=0;i<72;i++){const a=i*Math.PI/36,ri=i%6===0?174:184,ro=194;stroke(1640+Math.cos(a)*ri,435+Math.sin(a)*ri,1640+Math.cos(a)*ro,435+Math.sin(a)*ro,i%6===0?"#a3c2f29c":"#ece6da45",i%6===0?2:1)}
- ctx.beginPath();ctx.arc(1640,435,209,Math.PI*1.07,Math.PI*1.75);ctx.strokeStyle="#f2a65eaa";ctx.lineWidth=3;ctx.stroke();
- ctx.beginPath();ctx.arc(1640,435,209,Math.PI*.07,Math.PI*.75);ctx.strokeStyle="#a3c2f2aa";ctx.lineWidth=3;ctx.stroke();ctx.restore();
+ // Iris motif: every ring fits inside the right panel, without rectangular clipping.
+ const cx=1640,cy=465,R=204;
+ for(let i=0;i<8;i++){const radius=48+i*22;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.strokeStyle=i%3===0?"#a3c2f25c":"#ece6da22";ctx.lineWidth=i%3===0?2:1;ctx.stroke()}
+ ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle="#a3c2f24c";ctx.lineWidth=1.5;ctx.stroke();
+ // Grid is contained inside the circle, not cut by a hard rectangular mask.
+ for(let d=-180;d<=180;d+=36){const chord=Math.sqrt(194*194-d*d);stroke(cx+d,cy-chord,cx+d,cy+chord,d===0?"#a3c2f24a":"#ece6da12");stroke(cx-chord,cy+d,cx+chord,cy+d,d===0?"#a3c2f24a":"#ece6da12")}
+ for(let i=0;i<72;i++){const angle=i*Math.PI/36,ri=i%6===0?178:187,ro=198;stroke(cx+Math.cos(angle)*ri,cy+Math.sin(angle)*ri,cx+Math.cos(angle)*ro,cy+Math.sin(angle)*ro,i%6===0?"#a3c2f29c":"#ece6da45",i%6===0?2:1)}
+ ctx.beginPath();ctx.arc(cx,cy,R,Math.PI*1.07,Math.PI*1.75);ctx.strokeStyle="#f2a65eaa";ctx.lineWidth=3;ctx.stroke();
+ ctx.beginPath();ctx.arc(cx,cy,R,Math.PI*.07,Math.PI*.75);ctx.strokeStyle="#a3c2f2aa";ctx.lineWidth=3;ctx.stroke();
  let seed=8129;for(let i=0;i<15000;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%W;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%H;ctx.fillStyle=i%3?"#ece6da07":"#00000012";ctx.fillRect(x,y,1+(i%2),1)}
  for(let x=80;x<=1840;x+=22)stroke(x,54,x,54+(x%5===0?13:6),"#ece6da30");
  corner(44,40,1,1);corner(1876,40,-1,1);corner(44,1040,1,-1);corner(1876,1040,-1,-1);
@@ -61,45 +63,42 @@ function issuedRecord(){return admin?certificates.get(selected.id)||null:null}
 
 function render(){
  frame=0;ctx.setTransform(2,0,0,2,0,0);pattern();
- const lang=$("language").value,en=lang==="en",both=lang==="both",intl=en||both,ru=$("nameRu").value.trim(),latin=$("nameEn").value.trim(),cohort=$("cohort").value.trim(),id=selected.id,url=link(id);
+ const lang=$("language").value,en=lang==="en",intl=en,ru=$("nameRu").value.trim(),latin=$("nameEn").value.trim(),cohort=$("cohort").value.trim(),id=selected.id,url=link(id);
  const brand=intl?"NEURO":"НЕЙРО",brandTail=intl?"PRODUCTION":"ПРОДАКШН";
  line(brand,100,117,43,C.paper,display,800);const start=100+ctx.measureText(brand).width;
  line("/",start+7,117,43,C.warm,display,800);const slash=ctx.measureText("/").width;
  line(brandTail,start+slash+14,117,43,C.paper,display,800);
- line("BY ALBERT ZAKIROV  /  FILMMAKING & AI",102,157,21,C.cool,mono,600);
+ line(en?"BY ALBERT ZAKIROV  /  FILMMAKING & AI":"АЛЬБЕРТ ЗАКИРОВ  /  ВИДЕО И НЕЙРОСЕТИ",102,157,21,C.cool,mono,600);
  ctx.fillStyle=C.rec;ctx.beginPath();ctx.arc(1704,104,6,0,Math.PI*2);ctx.fill();
  line("REC",1718,111,20,C.paper,mono,600);line("16:9 / UHD",1818,157,18,C.cool,mono,400,Infinity,"right");
  stroke(100,185,1820,185,"#ece6da44",1.4);stroke(1400,206,1400,984,"#ece6da33");
- line("SCENE 04 / COMPLETION",102,240,23,C.warm,mono,600);
+ line(en?"SCENE 04 / COMPLETION":"СЦЕНА 04 / ВЫПУСК",102,240,23,C.warm,mono,600);
  line(intl?"CERTIFICATE":"СЕРТИФИКАТ",93,357,108,C.paper,display,800,1260);
  line(intl?"OF COMPLETION":"ОБ ОКОНЧАНИИ КУРСА",102,421,49,C.cool,display,500,1260);
- if(both)line("СЕРТИФИКАТ ОБ ОКОНЧАНИИ КУРСА",104,472,25,C.mute,body,500,1260);
  stroke(102,506,1360,506,"#ece6da55",1.5);
- line(both?"AWARDED TO / ВЫДАН":en?"AWARDED TO":"ВЫДАН",102,552,22,C.warm,mono,600);
- line((intl?latin:ru)||"—",96,640,78,C.paper,display,700,1265);
- if(both)line(ru||"—",102,696,39,C.cool,body,500,1255);
- const descY=both?753:729;
+ line(en?"AWARDED TO":"ВЫДАН",102,552,22,C.warm,mono,600);
+ line((en?latin:ru)||"—",96,655,84,C.paper,display,700,1265);
+ const descY=739;
  line(intl?"For successfully completing the NEURO/PRODUCTION course.":"За успешное окончание курса «НЕЙРО/ПРОДАКШН».",102,descY,31,C.paper,body,500,1255);
- if(both)line("За успешное окончание курса «НЕЙРО/ПРОДАКШН».",102,descY+43,25,C.mute,body,400,1255);
  stroke(102,834,1360,834,"#ece6da55",1.5);
  // Empty signature line: no simulated or unauthorized signature.
  stroke(102,893,450,893,"#ece6da88",1.5);
  line(intl?"Albert Zakirov":"Альберт Закиров",102,929,29,C.paper,display,500,500);
- line(both?"FOUNDER / АВТОР КУРСА":en?"FOUNDER / COURSE AUTHOR":"АВТОР КУРСА",102,961,18,C.mute,mono,400,515);
- line(both?"COHORT / ПОТОК":en?"COHORT":"ПОТОК",680,875,19,C.warm,mono,600,190);
+ line(en?"FOUNDER / COURSE AUTHOR":"АВТОР КУРСА",102,961,18,C.mute,mono,400,515);
+ line(en?"COHORT":"ПОТОК",680,875,19,C.warm,mono,600,190);
  line(cohort||"—",680,922,37,C.paper,display,500,180);
- line(both?"COMPLETED / ВЫПУСК":en?"COMPLETED":"ДАТА ВЫПУСКА",906,875,19,C.cool,mono,600,445);
+ line(en?"COMPLETED":"ДАТА ВЫПУСКА",906,875,19,C.cool,mono,600,445);
  line(getDate(intl?"en":"ru"),906,922,29,C.paper,body,500,445);
  line("ID / "+id,906,961,21,C.mute,mono,600,445);
  // Technical iris motif, visually separate from the scannable QR.
- ctx.save();ctx.translate(1640,435);ctx.rotate(-.08);ctx.textAlign="center";ctx.font=font(display,94,800);ctx.strokeStyle="#a3c2f2bb";ctx.lineWidth=2;ctx.strokeText("N/P",0,26);ctx.restore();
- line("ALUMNI / 04",1640,525,20,C.cool,mono,600,380,"center");
- line("FILMMAKING + AI",1640,552,15,C.mute,mono,400,380,"center");
- line(both?"VERIFY / ПРОВЕРКА":en?"VERIFY CERTIFICATE":"ПРОВЕРКА СЕРТИФИКАТА",1640,690,21,C.cool,mono,600,395,"center");
+ ctx.save();ctx.translate(1640,465);ctx.rotate(-.08);ctx.textAlign="center";ctx.font=font(display,94,800);ctx.strokeStyle="#a3c2f2bb";ctx.lineWidth=2;ctx.strokeText("N/P",0,26);ctx.restore();
+ line(en?"ALUMNI / 04":"ВЫПУСК / 04",1640,550,20,C.cool,mono,600,340,"center");
+ line(en?"FILMMAKING + AI":"ВИДЕО + ИИ",1640,578,15,C.mute,mono,400,320,"center");
+ line(en?"VERIFY CERTIFICATE":"ПРОВЕРКА СЕРТИФИКАТА",1640,695,21,C.cool,mono,600,395,"center");
  qrReady=false;try{qr(url);qrReady=true}catch(e){ctx.strokeStyle=C.rec;ctx.strokeRect(1510,720,260,260);line("QR / ERROR",1640,857,24,C.rec,mono,600,260,"center")}
  line("NEURO-PROD.RU",1640,1010,19,C.paper,mono,600,395,"center");
- if(!issuedRecord()){ctx.fillStyle="#111214f5";ctx.fillRect(1430,207,420,42);ctx.strokeStyle="#f2a65eaa";ctx.strokeRect(1430,207,420,42);line("DRAFT / ЧЕРНОВИК",1640,235,20,C.warm,mono,600,395,"center");}
- line("3200K",100,1010,18,C.warm,mono,600);line("01:00:00:00  /  COURSE COMPLETE",800,1010,18,C.mute,mono,400,800,"center");line("5600K",1360,1010,18,C.cool,mono,600,Infinity,"right");
+ if(!issuedRecord()){ctx.fillStyle="#111214f5";ctx.fillRect(1430,207,420,42);ctx.strokeStyle="#f2a65eaa";ctx.strokeRect(1430,207,420,42);line(en?"DRAFT":"ЧЕРНОВИК",1640,235,20,C.warm,mono,600,395,"center");}
+ line("3200K",100,1010,18,C.warm,mono,600);line(en?"01:00:00:00  /  COURSE COMPLETE":"01:00:00:00  /  КУРС ЗАВЕРШЁН",800,1010,18,C.mute,mono,400,800,"center");line("5600K",1360,1010,18,C.cool,mono,600,Infinity,"right");
  $("target").href=url;$("serial").value=id;$("download").disabled=issuing||!(fontsReady&&qrReady);$("copy").disabled=!qrReady;updateIssueUI();
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(render)}
@@ -108,37 +107,42 @@ function schedule(){if(!frame)frame=requestAnimationFrame(render)}
 const translitMap={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ъ:"ie",ы:"y",ь:"",э:"e",ю:"iu",я:"ia",ә:"a",ө:"o",ү:"u",җ:"zh",ң:"ng",һ:"h",қ:"q",ғ:"gh",і:"i"};
 function transliterate(value){return Array.from(value).map(ch=>{const low=ch.toLowerCase(),v=translitMap[low];if(v===undefined)return ch;return ch===low?v:v.charAt(0).toUpperCase()+v.slice(1)}).join("")}
 $("transliterate").onclick=()=>{if(issuedRecord()||issuing)return;$("nameEn").value=transliterate($("nameRu").value.trim());schedule()};
+function setLanguage(lang){if(issuing)return;const cert=issuedRecord();if(lang==="en"&&cert&&!cert.name_en)return;$("language").value=lang==="en"?"en":"ru";updateIssueUI();schedule()}
+$("langRu").onclick=()=>setLanguage("ru");$("langEn").onclick=()=>setLanguage("en");
 function updateIssueUI(){
  const cert=issuedRecord(),real=admin&&selected!==demo;
  $("previewMode").textContent=cert?"PREVIEW / ISSUED":"PREVIEW / DRAFT";
  $("previewMode").className="mono "+(cert?"cool":"warm");
- $("download").textContent=cert?"Скачать сертификат · PNG":"PNG · Черновик";
+ const lang=$("language").value;
+ $("download").textContent=cert?"Скачать PNG · "+lang.toUpperCase():"PNG · Черновик "+lang.toUpperCase();
+ $("langRu").setAttribute("aria-pressed",String(lang==="ru"));$("langEn").setAttribute("aria-pressed",String(lang==="en"));
+ $("langRu").disabled=issuing;$("langEn").disabled=issuing||!!(cert&&!cert.name_en);
  $("issue").disabled=issuing||!real||!registryReady||!!cert||!selected.published||!fontsReady||!qrReady;
  $("profile").disabled=issuing;$("transliterate").disabled=issuing||!!cert;
- for(const id of ["nameRu","nameEn","cohort","date","language"]){$(id).disabled=issuing||!!cert}
- $("issueNote").textContent=cert?"Сертификат выдан. Данные зафиксированы в реестре. "+(selected.published?"QR доступен в публичном каталоге.":"Профиль скрыт: публичная проверка недоступна.") : !real?"Демонстрационный режим.":!registryReady?"Реестр ещё не настроен. Выполни SQL-миграцию.":!selected.published?"Сначала опубликуй профиль с согласия выпускника.":"Укажи дату, язык и точное имя. Выдача фиксирует данные; сначала проверь дизайн.";
+ for(const id of ["nameRu","nameEn","cohort","date"]){$(id).disabled=issuing||!!cert}
+ $("issueNote").textContent=cert?"Сертификат выдан. Данные зафиксированы в реестре. "+(selected.published?"QR доступен в публичном каталоге.":"Профиль скрыт: публичная проверка недоступна.") : !real?"Демонстрационный режим.":!registryReady?"Реестр ещё не настроен. Выполни SQL-миграцию.":!selected.published?"Сначала опубликуй профиль с согласия выпускника.":"Укажи дату и оба написания имени. Выдача сохраняет одну запись для двух языковых версий.";
 }
-function selectRecord(){selected=records.find(p=>p.id===$("profile").value)||demo;const cert=issuedRecord();$("nameRu").value=cert?.name_ru||selected.name||"";$("nameEn").value=cert?cert.name_en||"":selected===demo?"Name Surname":transliterate(selected.name||"");$("cohort").value=cert?.cohort||(selected.cohort==="уточняется"?"":(selected.cohort||""));$("date").value=cert?.graduation_date||selected.graduation_date||"";$("language").value=cert?.language||"both";updateIssueUI();schedule()}
-$("profile").onchange=selectRecord;["nameRu","nameEn","cohort","date","language"].forEach(id=>$(id).addEventListener("input",schedule));
+function selectRecord(){selected=records.find(p=>p.id===$("profile").value)||demo;const cert=issuedRecord();$("nameRu").value=cert?.name_ru||selected.name||"";$("nameEn").value=cert?cert.name_en||"":selected===demo?"Name Surname":transliterate(selected.name||"");$("cohort").value=cert?.cohort||(selected.cohort==="уточняется"?"":(selected.cohort||""));$("date").value=cert?.graduation_date||selected.graduation_date||"";if(cert&&!cert.name_en)$("language").value="ru";else if(!["ru","en"].includes($("language").value))$("language").value="ru";updateIssueUI();schedule()}
+$("profile").onchange=selectRecord;["nameRu","nameEn","cohort","date"].forEach(id=>$(id).addEventListener("input",schedule));
 $("issue").onclick=async()=>{
  if(issuing||!admin||!registryReady||selected===demo||!selected.published||issuedRecord()||!dbClient)return;
- const lang=$("language").value, date=$("date").value, en=$("nameEn").value.trim(), id=selected.id, epoch=authEpoch;
+ const date=$("date").value, en=$("nameEn").value.trim(), id=selected.id, epoch=authEpoch;
  try{
   if($("nameRu").value.trim()!==selected.name.trim()||$("cohort").value.trim()!==String(selected.cohort||"").trim())throw Error("Сначала сохрани официальное имя и поток в CONTROL ROOM, затем обнови генератор.");
-  if(!date||!$("date").validity.valid||!selected.cohort||selected.cohort==="уточняется"||(lang!=="ru"&&!en))throw Error("Заполни поток, дату и имя для выбранного языка.");
+  if(!date||!$("date").validity.valid||!selected.cohort||selected.cohort==="уточняется"||!en)throw Error("Заполни поток, дату и имя латиницей для английской версии.");
   render();if(!fontsReady||!qrReady)throw Error("Шрифты или QR не готовы.");
-  if(!confirm("Выдать сертификат "+id+" выпускнику "+selected.name+(lang==="ru"?"":" / "+en)+"? Дата: "+date+". Проверь точное написание имени и дату окончания. Данные будут зафиксированы."))return;
+  if(!confirm("Выдать сертификат "+id+" выпускнику "+selected.name+" / "+en+"? Дата: "+date+". Одна запись, две языковые версии. Проверь точное написание имён и дату окончания. Данные будут зафиксированы."))return;
   issuing=true;updateIssueUI();$("download").disabled=true;
-  const result=await dbClient.rpc("issue_alumni_certificate",{p_profile_id:id,p_name_en:en||null,p_date:date,p_language:lang});
+  const result=await dbClient.rpc("issue_alumni_certificate",{p_profile_id:id,p_name_en:en,p_date:date,p_language:"both"});
   if(epoch!==authEpoch)return;
   if(result.error)throw result.error;
   const cert=result.data;if(!cert||cert.profile_id!==id)throw Error("Не удалось подтвердить запись. Обнови страницу перед повторной попыткой.");
-  certificates.set(id,cert);selected.certificate_issued=true;selectRecord();status("Сертификат выдан и сохранён. Теперь можно скачать PNG без отметки черновика.");
+  certificates.set(id,cert);selected.certificate_issued=true;selectRecord();status("Сертификат выдан. Переключай RU / EN над предпросмотром и скачивай обе версии PNG.");
  }catch(e){if(epoch===authEpoch)status("Выдача не завершена: "+(e.message||String(e))+". Если запрос был отправлен, обнови страницу и проверь реестр.",true)}
  finally{issuing=false;updateIssueUI();schedule()}
 };
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(link(selected.id));status("Персональная QR-ссылка скопирована.")}catch{status("Не удалось скопировать. Открой профиль по ссылке под кнопками.",true)}};
-$("download").onclick=()=>{try{const lang=$("language").value;if((lang!=="en"&&!$("nameRu").value.trim())||(lang!=="ru"&&!$("nameEn").value.trim()))throw Error("Укажи имя для выбранного языка.");render();if(!fontsReady||!qrReady)throw Error("Шрифты или QR не готовы.");if(issuing)throw Error("Дождись завершения выдачи.");const id=selected.id,official=!!issuedRecord();canvas.toBlob(blob=>{if(!blob){status("Не удалось сформировать PNG.",true);return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NEURO-"+id+(official?"":"-DRAFT")+"-3840x2160.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status("PNG сформирован: 3840 × 2160"+(official?", выданный сертификат.":", черновик."))},"image/png")}catch(e){status(e.message,true)}};
+$("download").onclick=()=>{try{const lang=$("language").value;if((lang!=="en"&&!$("nameRu").value.trim())||(lang!=="ru"&&!$("nameEn").value.trim()))throw Error("Укажи имя для выбранного языка.");render();if(!fontsReady||!qrReady)throw Error("Шрифты или QR не готовы.");if(issuing)throw Error("Дождись завершения выдачи.");const id=selected.id,official=!!issuedRecord();canvas.toBlob(blob=>{if(!blob){status("Не удалось сформировать PNG.",true);return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NEURO-"+id+"-"+lang.toUpperCase()+(official?"":"-DRAFT")+"-3840x2160.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status("PNG сформирован: 3840 × 2160"+(official?", выданный сертификат.":", черновик."))},"image/png")}catch(e){status(e.message,true)}};
 function resetProfiles(){registryReady=false;certificates.clear();records=[demo];const option=document.createElement("option");option.value=demo.id;option.textContent="Демонстрационный профиль";$("profile").replaceChildren(option);selectRecord();$("adminLink").hidden=false}
 async function initAuth(client){const epoch=++authEpoch;admin=false;resetProfiles();try{const s=await client.auth.getSession();if(epoch!==authEpoch)return;if(!s.data?.session)return;const u=await client.auth.getUser();if(epoch!==authEpoch)return;if(u.error||!u.data?.user)throw Error("Не удалось проверить сессию.");const role=await client.from("alumni_admins").select("user_id").eq("user_id",u.data.user.id).maybeSingle();if(epoch!==authEpoch)return;if(role.error)throw role.error;if(!role.data){status("Демонстрационный режим. Доступ к данным выпускников только у администратора.");return}const p=await client.from("alumni_profiles").select("id,name,cohort,graduation_date,certificate_issued,published").order("sort_order",{nullsFirst:false}).order("id");if(epoch!==authEpoch)return;if(p.error)throw p.error;records=[demo,...(p.data||[]).filter(r=>/^NP-\d{4}-\d{3,}$/.test(r.id))];admin=true;const registry=await client.from("alumni_certificates").select("*");if(epoch!==authEpoch)return;registryReady=!registry.error;certificates=new Map((registry.data||[]).map(row=>[row.profile_id,row]));for(const r of records.slice(1)){const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" / "+r.id;$("profile").append(o)}$("adminLink").hidden=true;const wanted=new URLSearchParams(location.search).get("id");if(records.some(r=>r.id===wanted)){$("profile").value=wanted;selectRecord()}status("Режим администратора. Загружено выпускников: "+(records.length-1)+(registryReady?". Реестр сертификатов подключён.":". Реестр недоступен — пока только черновики."));updateIssueUI();schedule()}catch(e){if(epoch===authEpoch)status("Данные выпускников недоступны: "+(e.message||"проверь права администратора")+". Демонстрационный режим.",true)}}
 async function init(){schedule();try{const fonts=[['800 108px "Unbounded"',"CERTIFICATE СЕРТИФИКАТ NEURO ПРОДАКШН"],['700 78px "Unbounded"',"Имя Фамилия Name Surname"],['500 49px "Unbounded"',"ОКОНЧАНИИ COMPLETION"],['500 39px "Golos Text"',"Имя Фамилия За успешное окончание Course"],['400 25px "Golos Text"',"Дата выпуска Date"],['400 18px "JetBrains Mono"',"ЧЕРНОВИК DRAFT"],['600 23px "JetBrains Mono"',"SCENE 04 ПОТОК ВЫПУСК"]];const loaded=await Promise.all(fonts.map(([f,t])=>document.fonts.load(f,t)));fontsReady=loaded.every(faces=>faces.length>0&&faces.every(face=>face.status==="loaded"))&&fonts.every(([f,t])=>document.fonts.check(f,t));if(!fontsReady)throw Error("Шрифты не готовы.");schedule();status(qrReady?"Демонстрационный режим. Можно экспортировать черновик.":"Демонстрационный режим. Подготовка QR…")}catch(e){status("Не удалось загрузить фирменные шрифты. Обнови страницу.",true)}
