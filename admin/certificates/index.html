@@ -19,7 +19,7 @@
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 12</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 13</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -244,7 +244,7 @@ $("signatureClear").onclick=async()=>{
 // Keep a long recipient name readable without squeezing it into tiny type.
 function recipientName(value){
  // One line for every recipient; long names shrink to fit the left panel.
- line(value||"—",102,600,76,C.paper,display,700,1240);
+ line(value||"—",102,600,60,C.paper,display,700,1160);
 }
 function renderMinimal(){
  frame=0;ctx.setTransform(2,0,0,2,0,0);pattern(true);
