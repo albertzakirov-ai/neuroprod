@@ -18,8 +18,8 @@
 <div id="signaturePanel" hidden><div class="rule"></div><h2>Подпись автора</h2><div class="field"><label for="signatureFile">Твоя подпись · PNG без фона</label><input id="signatureFile" type="file" accept="image/png"><small class="note" style="margin:0">PNG до 5 МБ. Загрузи файл один раз и нажми «Сохранить в закрытом хранилище». Доступ только у твоего аккаунта администратора.</small><label style="display:flex;align-items:center;gap:8px;color:var(--paper)"><input id="signatureEnabled" type="checkbox" checked style="width:auto">Поставить подпись</label><label for="signatureColor">Цвет подписи</label><select id="signatureColor"><option value="blue" selected>Фирменный голубой</option><option value="white">Тёплый белый</option></select><div class="signature-adjustments"><div class="signature-adjust"><label for="signatureScale">Масштаб <output id="signatureScaleValue" for="signatureScale">100%</output></label><input id="signatureScale" type="range" min="25" max="300" step="5" value="100" aria-label="Масштаб подписи"></div><div class="signature-adjust"><label for="signatureRotation">Поворот <output id="signatureRotationValue" for="signatureRotation">0°</output></label><input id="signatureRotation" type="range" min="-180" max="180" step="1" value="0" aria-label="Поворот подписи"></div><div class="signature-adjust"><label for="signatureX">Положение X · влево / вправо <output id="signatureXValue" for="signatureX">0</output></label><input id="signatureX" type="range" min="-100" max="600" step="1" value="0" aria-label="Смещение подписи по горизонтали"></div><div class="signature-adjust"><label for="signatureY">Положение Y · вверх / вниз <output id="signatureYValue" for="signatureY">0</output></label><input id="signatureY" type="range" min="-350" max="150" step="1" value="0" aria-label="Смещение подписи по вертикали"></div><div class="actions"><button type="button" id="signatureLeft" aria-label="Повернуть подпись на 90 градусов против часовой стрелки">−90°</button><button type="button" id="signatureRight" aria-label="Повернуть подпись на 90 градусов по часовой стрелке">+90°</button><button type="button" id="signatureReset">Сброс</button></div><small class="note" style="margin:0">Настройки общие для всех сертификатов и сохраняются в этом браузере. При большом масштабе проверь, что подпись не перекрывает текст.</small></div><button type="button" class="primary" id="signatureSave" disabled>Сохранить в закрытом хранилище</button><button type="button" id="signatureClear" disabled>Удалить сохранённую подпись</button><span id="signatureStatus" class="note" role="status">Подпись не загружена.</span></div></div><div class="rule"></div><h2>02 / Экспорт</h2><div class="actions"><button type="button" class="primary" id="download" disabled>PNG · 4K ↓</button><button type="button" id="copy" disabled>QR-ссылка</button></div>
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
-<div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 16</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designSpread" aria-pressed="false">Свободная вёрстка</button><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<div id="deliveryPanel" hidden><div class="rule"></div><h2>04 / Личный кабинет</h2><button id="deliver" type="button" class="primary" disabled style="width:100%">Передать сертификаты ученику</button><p class="note" id="deliveryNote" role="status">После выдачи сохрани готовые RU и EN в закрытом кабинете выпускника.</p></div><div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 16 · STUDIO 01</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designSpread" aria-pressed="false">Свободная вёрстка</button><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -387,6 +387,7 @@ function setLanguage(lang){if(issuing)return;const cert=issuedRecord();if(lang==
 $("langRu").onclick=()=>setLanguage("ru");$("langEn").onclick=()=>setLanguage("en");
 function updateIssueUI(){
  const cert=issuedRecord(),real=admin&&selected!==demo;
+ $("deliveryPanel").hidden=!real;$("deliver").disabled=issuing||signatureLoading||!real||!cert||!fontsReady||!qrReady||design!=="minimal"||!signatureImage||!$("signatureEnabled").checked;
  $("signaturePanel").hidden=!admin;for(const id of ["signatureScale","signatureRotation","signatureX","signatureY","signatureLeft","signatureRight","signatureReset"]){$(id).disabled=issuing||signatureLoading||!admin||!signatureImage}$("signatureColor").disabled=issuing||signatureLoading||!admin;$("signatureFile").disabled=issuing||signatureLoading||!admin;$("signatureEnabled").disabled=issuing||signatureLoading||!admin||!signatureImage;$("signatureSave").disabled=issuing||signatureLoading||!admin||!signatureImage||!signatureOwner;$("signatureClear").disabled=issuing||signatureLoading||!admin||(!signatureSaved&&!signatureImage);
  $("previewMode").textContent=cert?"PREVIEW / ISSUED":"PREVIEW / DRAFT";
  $("previewMode").className="mono "+(cert?"cool":"warm");
@@ -400,7 +401,7 @@ function updateIssueUI(){
  for(const id of ["nameRu","nameEn","cohort","date"]){$(id).disabled=issuing||!!cert}
  $("issueNote").textContent=cert?"Сертификат выдан. Данные зафиксированы в реестре. "+(selected.published?"QR доступен в публичном каталоге.":"Профиль скрыт: публичная проверка недоступна.") : !real?"Демонстрационный режим.":!registryReady?"Реестр ещё не настроен. Выполни SQL-миграцию.":!selected.published?"Сначала опубликуй профиль с согласия выпускника.":"Укажи дату и оба написания имени. Выдача сохраняет одну запись для двух языковых версий.";
 }
-function selectRecord(){selected=records.find(p=>p.id===$("profile").value)||demo;const cert=issuedRecord();$("nameRu").value=cert?.name_ru||selected.name||"";$("nameEn").value=cert?cert.name_en||"":selected===demo?"Name Surname":transliterate(selected.name||"");$("cohort").value=cert?.cohort||(selected.cohort==="уточняется"?"":(selected.cohort||""));$("date").value=cert?.graduation_date||selected.graduation_date||"";if(cert&&!cert.name_en)$("language").value="ru";else if(!["ru","en"].includes($("language").value))$("language").value="ru";updateIssueUI();schedule()}
+function selectRecord(){$("deliveryNote").textContent="После выдачи передай подписанные RU и EN в кабинет выпускника. Используется финальный дизайн 16.";selected=records.find(p=>p.id===$("profile").value)||demo;const cert=issuedRecord();$("nameRu").value=cert?.name_ru||selected.name||"";$("nameEn").value=cert?cert.name_en||"":selected===demo?"Name Surname":transliterate(selected.name||"");$("cohort").value=cert?.cohort||(selected.cohort==="уточняется"?"":(selected.cohort||""));$("date").value=cert?.graduation_date||selected.graduation_date||"";if(cert&&!cert.name_en)$("language").value="ru";else if(!["ru","en"].includes($("language").value))$("language").value="ru";updateIssueUI();schedule()}
 $("profile").onchange=selectRecord;["nameRu","nameEn","cohort","date"].forEach(id=>$(id).addEventListener("input",schedule));
 $("issue").onclick=async()=>{
  if(issuing||signatureLoading||!admin||!registryReady||selected===demo||!selected.published||issuedRecord()||!dbClient)return;
@@ -418,6 +419,40 @@ $("issue").onclick=async()=>{
   certificates.set(id,cert);selected.certificate_issued=true;selectRecord();status("Сертификат выдан. Переключай RU / EN над предпросмотром и скачивай обе версии PNG.");
  }catch(e){if(epoch===authEpoch)status("Выдача не завершена: "+(e.message||String(e))+". Если запрос был отправлен, обнови страницу и проверь реестр.",true)}
  finally{issuing=false;updateIssueUI();schedule()}
+};
+
+$("deliver").onclick=async()=>{
+ const cert=issuedRecord();
+ if(!admin||!cert||issuing||signatureLoading||!dbClient||design!=="minimal"||!signatureImage||!$("signatureEnabled").checked)return;
+ const id=cert.profile_id,epoch=authEpoch,prevLang=$("language").value;
+ const langs=cert.language==="both"?["ru","en"]:[cert.language];
+ if(!confirm("Передать подписанные сертификаты "+id+" ("+langs.join(" / ").toUpperCase()+") в личный кабинет? Существующие файлы будут заменены. Проверь подпись и её положение."))return;
+ let uploaded=[];
+ try{
+  issuing=true;updateIssueUI();$("download").disabled=true;
+  const blobs=[];
+  for(const lang of langs){
+   if(epoch!==authEpoch||!admin)return;
+   $("language").value=lang;render();
+   if(!fontsReady||!qrReady)throw Error("QR или шрифты не готовы.");
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+   if(epoch!==authEpoch||!admin)return;
+   if(!blob||blob.size>20*1024*1024)throw Error("Не удалось сформировать PNG до 20 МБ.");
+   blobs.push({lang,blob});
+  }
+  $("language").value=prevLang;render();
+  for(const {lang,blob} of blobs){
+   if(epoch!==authEpoch||!admin)return;
+   $("deliveryNote").textContent="Передаём "+lang.toUpperCase()+"…";
+   const {error}=await dbClient.storage.from("certificate-files").upload(id+"/"+lang+".png",blob,{contentType:"image/png",cacheControl:"0",upsert:true});
+   if(epoch!==authEpoch||!admin)return;
+   if(error)throw error;
+   uploaded.push(lang.toUpperCase());
+  }
+  $("deliveryNote").textContent="Готово: "+uploaded.join(" + ")+" доступны владельцу кабинета.";
+  status("Сертификаты переданы в закрытый кабинет "+id+".");
+ }catch(e){if(epoch===authEpoch){$("deliveryNote").textContent="Передано: "+(uploaded.join(", ")||"ничего")+". Ошибка: "+(e.message||String(e))+". Проверь SQL и повтори передачу.";status("Передача не завершена полностью.",true)}}
+ finally{issuing=false;if(epoch===authEpoch){$("language").value=prevLang;updateIssueUI();schedule()}}
 };
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(link(selected.id));status("Персональная QR-ссылка скопирована.")}catch{status("Не удалось скопировать. Открой профиль по ссылке под кнопками.",true)}};
 $("download").onclick=()=>{try{const lang=$("language").value;if((lang!=="en"&&!$("nameRu").value.trim())||(lang!=="ru"&&!$("nameEn").value.trim()))throw Error("Укажи имя для выбранного языка.");render();if(!fontsReady||!qrReady)throw Error("Шрифты или QR не готовы.");if(issuing||signatureLoading)throw Error("Дождись завершения текущей операции.");const id=selected.id,official=!!issuedRecord(),template=design;canvas.toBlob(blob=>{if(!blob){status("Не удалось сформировать PNG.",true);return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NEURO-"+id+"-"+lang.toUpperCase()+"-"+template.toUpperCase()+(official?"":"-DRAFT")+"-3840x2160.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status("PNG сформирован: 3840 × 2160"+(official?", выданный сертификат.":", черновик."))},"image/png")}catch(e){status(e.message,true)}};
