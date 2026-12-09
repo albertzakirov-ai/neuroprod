@@ -19,7 +19,7 @@
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 13</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designMinimal" aria-pressed="true">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 14</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div><div class="language-switch" role="group" aria-label="Дизайн сертификата"><button type="button" id="designSpread" aria-pressed="true">Свободная вёрстка</button><button type="button" id="designMinimal" aria-pressed="false">Минимализм</button><button type="button" id="designOriginal" aria-pressed="false">Исходный</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -28,7 +28,7 @@ const $=id=>document.getElementById(id);
 const C={ink:"#111214",paper:"#ece6da",warm:"#f2a65e",cool:"#a3c2f2",rec:"#ff5a4f",mute:"#a29d94"};
 const canvas=$("certificate"),ctx=canvas.getContext("2d",{alpha:false}),W=1920,H=1080;
 const demo={id:"DEMO-001",name:"Имя Фамилия",cohort:"",graduation_date:null};
-let records=[demo],selected=demo,fontsReady=false,qrReady=false,frame=0,admin=false,authEpoch=0,dbClient=null,registryReady=false,certificates=new Map(),issuing=false,design="minimal",signatureImage=null,signatureVersion=0,signatureLoading=false,signatureOwner=null,signatureSaved=false;
+let records=[demo],selected=demo,fontsReady=false,qrReady=false,frame=0,admin=false,authEpoch=0,dbClient=null,registryReady=false,certificates=new Map(),issuing=false,design="spread",signatureImage=null,signatureVersion=0,signatureLoading=false,signatureOwner=null,signatureSaved=false;
 const SIGNATURE_BUCKET="certificate-signatures";
 function status(msg,bad=false){$("status").textContent=msg;$("status").classList.toggle("error",bad)}
 function link(id){const u=new URL("https://neuro-prod.ru/alumni/");u.searchParams.set("id",id);u.hash="catalog";return u.href}
@@ -37,13 +37,13 @@ function line(t,x,y,size,color=C.paper,family='"JetBrains Mono",monospace',weigh
 const display='Unbounded,"Arial Black",sans-serif',body='"Golos Text",Arial,sans-serif',mono='"JetBrains Mono",monospace';
 function stroke(x,y,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}
 function corner(x,y,dx,dy){stroke(x,y,x+dx*45,y,"#ece6daaa",2);stroke(x,y,x,y+dy*45,"#ece6daaa",2)}
-function pattern(minimal=false){
+function pattern(minimal=false,centerY=465){
  ctx.fillStyle=C.ink;ctx.fillRect(0,0,W,H);
  let g=ctx.createRadialGradient(65,40,0,65,40,1050);g.addColorStop(0,"#77502b55");g.addColorStop(1,"#11121400");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  g=ctx.createRadialGradient(1850,1010,0,1850,1010,1100);g.addColorStop(0,"#47658b66");g.addColorStop(1,"#11121400");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  // Original technical pattern: all twelve rings, original tick spacing and colored arcs.
  // Fit the entire old 810px-diameter motif into the available right-hand space.
- const cx=1640,cy=465,k=.5,extent=204;
+ const cx=1640,cy=centerY,k=.5,extent=204;
  ctx.save();if(minimal)ctx.globalAlpha=.72;
  // Original square grid and crosshair, with soft endpoints rather than a hard rectangular cut.
  for(let d=-190;d<=190;d+=19){
@@ -293,9 +293,55 @@ function renderMinimal(){
  if(!issuedRecord()){line(en?"DRAFT":"ЧЕРНОВИК",1818,218,19,C.warm,mono,600,350,"right")}
  $("target").href=url;$("serial").value=id;$("download").disabled=issuing||signatureLoading||!(fontsReady&&qrReady);$("copy").disabled=!qrReady;updateIssueUI();
 }
-function render(){if(design==="original")renderOriginal();else renderMinimal()}
-function setDesign(next){if(issuing)return;design=next==="original"?"original":"minimal";updateIssueUI();schedule()}
-$("designMinimal").onclick=()=>setDesign("minimal");$("designOriginal").onclick=()=>setDesign("original");
+
+function renderSpread(){
+ frame=0;ctx.setTransform(2,0,0,2,0,0);pattern(true,420);
+ const en=$("language").value==="en",name=(en?$("nameEn").value:$("nameRu").value).trim(),cohort=$("cohort").value.trim(),id=selected.id,url=link(id);
+ const brand=en?"NEURO":"НЕЙРО",tail=en?"PRODUCTION":"ПРОДАКШН";
+ // Opposing top corners: school identity and document type.
+ line(brand,80,113,36,C.paper,display,800);const start=80+ctx.measureText(brand).width;
+ line("/",start+7,113,36,C.warm,display,800);const slash=ctx.measureText("/").width;
+ line(tail,start+slash+14,113,36,C.paper,display,800);
+ line("BY ALBERT ZAKIROV",82,153,19,C.cool,mono,600);
+ line(en?"CERTIFICATE":"СЕРТИФИКАТ",1840,113,46,C.paper,display,700,780,"right");
+ line(en?"OF COMPLETION":"ОБ ОКОНЧАНИИ КУРСА",1840,157,24,C.cool,display,500,780,"right");
+ stroke(80,204,1840,204,"#ece6da2b",1.3);
+ // One recipient line, occupying the central left region.
+ line(en?"AWARDED TO":"ВЫДАН",82,350,21,C.warm,mono,600);
+ line(name||"—",80,455,60,C.paper,display,700,1290);
+ const description=en?[
+  "For successfully completing the NEURO/PRODUCTION course",
+  "and mastering AI-powered video production techniques —",
+  "from concept development and directing to final post-production."
+ ]:[
+  "За успешное прохождение авторского курса «НЕЙРО/ПРОДАКШН»",
+  "и освоение технологий создания видеоконтента с использованием",
+  "искусственного интеллекта — от разработки концепции и режиссуры",
+  "до финального постпродакшна."
+ ];
+ const size=28;ctx.font=font(body,size,500);
+ const fitted=size*Math.min(1,1260/Math.max(...description.map(t=>ctx.measureText(t).width)));
+ description.forEach((t,i)=>line(t,82,560+i*38,fitted,C.paper,body,500,1260));
+ // Bottom edge: author, cohort, date and verification, with independent spacing.
+ stroke(80,787,1360,787,"#ece6da36",1.3);
+ stroke(102,889,430,889,"#ece6da70",1.4);drawSignature(108,884,310,64);
+ line(en?"Albert Zakirov":"Альберт Закиров",102,931,29,C.paper,display,500,490);
+ line(en?"FOUNDER / COURSE AUTHOR":"АВТОР КУРСА",102,962,17,C.mute,mono,400,490);
+ line(en?"COHORT":"ПОТОК",635,861,18,C.mute,mono,600);
+ line(cohort||"—",635,910,37,C.paper,display,500,185);
+ line(en?"COMPLETED":"ДАТА ВЫПУСКА",888,861,18,C.mute,mono,600,465);
+ line(getDate(en?"en":"ru"),888,910,30,C.paper,body,500,465);
+ line("ID / "+id,888,958,19,C.mute,mono,400,465);
+ ctx.save();ctx.translate(1640,420);ctx.rotate(-.08);ctx.textAlign="center";ctx.font=font(display,94,800);ctx.strokeStyle="#a3c2f294";ctx.lineWidth=2;ctx.strokeText("N/P",0,26);ctx.restore();
+ line(en?"VERIFY CERTIFICATE":"ПРОВЕРКА СЕРТИФИКАТА",1640,695,19,C.cool,mono,500,395,"center");
+ qrReady=false;try{qr(url);qrReady=true}catch(e){ctx.strokeStyle=C.rec;ctx.strokeRect(1510,720,260,260);line("QR / ERROR",1640,857,24,C.rec,mono,600,260,"center")}
+ line("NEURO-PROD.RU",1640,1010,18,C.paper,mono,400,395,"center");
+ if(!issuedRecord())line(en?"DRAFT":"ЧЕРНОВИК",1840,245,19,C.warm,mono,600,350,"right");
+ $("target").href=url;$("serial").value=id;$("download").disabled=issuing||signatureLoading||!(fontsReady&&qrReady);$("copy").disabled=!qrReady;updateIssueUI();
+}
+function render(){if(design==="original")renderOriginal();else if(design==="minimal")renderMinimal();else renderSpread()}
+function setDesign(next){if(issuing)return;design=["original","minimal","spread"].includes(next)?next:"spread";updateIssueUI();schedule()}
+$("designSpread").onclick=()=>setDesign("spread");$("designMinimal").onclick=()=>setDesign("minimal");$("designOriginal").onclick=()=>setDesign("original");
 function schedule(){if(!frame)frame=requestAnimationFrame(render)}
 
 // Suggested transliteration, not an assertion of official passport spelling.
@@ -313,7 +359,7 @@ function updateIssueUI(){
  $("download").textContent=cert?"Скачать PNG · "+lang.toUpperCase():"PNG · Черновик "+lang.toUpperCase();
  $("langRu").setAttribute("aria-pressed",String(lang==="ru"));$("langEn").setAttribute("aria-pressed",String(lang==="en"));
  $("langRu").disabled=issuing;$("langEn").disabled=issuing||!!(cert&&!cert.name_en);
- $("designMinimal").setAttribute("aria-pressed",String(design==="minimal"));$("designOriginal").setAttribute("aria-pressed",String(design==="original"));$("designMinimal").disabled=issuing;$("designOriginal").disabled=issuing;
+ $("designSpread").setAttribute("aria-pressed",String(design==="spread"));$("designSpread").disabled=issuing;$("designMinimal").setAttribute("aria-pressed",String(design==="minimal"));$("designOriginal").setAttribute("aria-pressed",String(design==="original"));$("designMinimal").disabled=issuing;$("designOriginal").disabled=issuing;
  $("issue").disabled=issuing||signatureLoading||!real||!registryReady||!!cert||!selected.published||!fontsReady||!qrReady;
  $("profile").disabled=issuing;$("transliterate").disabled=issuing||!!cert;
  for(const id of ["nameRu","nameEn","cohort","date"]){$(id).disabled=issuing||!!cert}
