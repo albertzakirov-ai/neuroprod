@@ -19,7 +19,7 @@
 <p class="note"><a id="target" target="_blank" rel="noopener noreferrer" href="https://neuro-prod.ru/alumni/?id=DEMO-001#catalog">Открыть профиль по QR ↗</a></p>
 <div class="rule"></div><h2>03 / Выдача</h2><p id="issueNote" class="note">Черновик можно скачать без выдачи. Для официального сертификата нужен опубликованный профиль и подтверждение администратора.</p><button id="issue" class="primary" type="button" disabled style="width:100%">Подтвердить выдачу</button><p class="note">После выдачи данные сертификата фиксируются. Повторный экспорт использует сохранённую запись. Публикация профиля выполняется отдельно в админке.</p>
 <div class="rule"></div><a class="btn" href="../" id="adminLink">Войти через CONTROL ROOM ↗</a><p class="note">Для доступа к данным выпускников нужен аккаунт администратора. Без входа доступен демонстрационный режим.</p></section>
-<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 03</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
+<section class="preview"><div class="toolbar"><span class="mono cool">MONITOR / 3840 × 2160 / 16:9 · DESIGN 04</span><span id="previewMode" class="mono warm">PREVIEW / DRAFT</span><div class="language-switch" role="group" aria-label="Язык сертификата"><button type="button" id="langRu" aria-pressed="true">RU · Русский</button><button type="button" id="langEn" aria-pressed="false">EN · English</button></div></div><div class="stage"><canvas id="certificate" width="3840" height="2160" aria-label="Предпросмотр сертификата"></canvas></div><p class="note" id="details">Сертификат в реальном разрешении 3840×2160 пикселей. QR формируется из постоянного адреса профиля, а не из имени.</p></section>
 </div></main><footer><div class="wrap mono muted">NEURO/PRODUCTION · CERTIFICATE STUDIO / 01</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -40,17 +40,28 @@ function pattern(){
  ctx.fillStyle=C.ink;ctx.fillRect(0,0,W,H);
  let g=ctx.createRadialGradient(65,40,0,65,40,1050);g.addColorStop(0,"#77502b55");g.addColorStop(1,"#11121400");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  g=ctx.createRadialGradient(1850,1010,0,1850,1010,1100);g.addColorStop(0,"#47658b66");g.addColorStop(1,"#11121400");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- // Complete lens seal. No clipping, no grid, no overlays across the central monogram.
- const cx=1640,cy=465,R=204;
+ // Original technical pattern: all twelve rings, original tick spacing and colored arcs.
+ // Fit the entire old 810px-diameter motif into the available right-hand space.
+ const cx=1640,cy=465,k=.5,extent=204;
  ctx.save();
- const glow=ctx.createRadialGradient(cx,cy,30,cx,cy,228);
- glow.addColorStop(0,"#a3c2f209");glow.addColorStop(.55,"#a3c2f20d");glow.addColorStop(1,"#a3c2f200");
- ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,228,0,Math.PI*2);ctx.fill();
- for(const [radius,color,width] of [[120,"#a3c2f27a",2.5],[136,"#ece6da4c",1.5],[152,"#a3c2f259",2],[174,"#ece6da44",1.5],[204,"#a3c2f2a0",2.5]]){
-  ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+ // Original square grid and crosshair, with soft endpoints rather than a hard rectangular cut.
+ for(let d=-190;d<=190;d+=19){
+  const v=ctx.createLinearGradient(0,cy-extent,0,cy+extent);
+  v.addColorStop(0,"#ece6da00");v.addColorStop(.14,d===0?"#a3c2f244":"#ece6da13");v.addColorStop(.86,d===0?"#a3c2f244":"#ece6da13");v.addColorStop(1,"#ece6da00");
+  stroke(cx+d,cy-extent,cx+d,cy+extent,v);
+  const h=ctx.createLinearGradient(cx-extent,0,cx+extent,0);
+  h.addColorStop(0,"#ece6da00");h.addColorStop(.14,d===0?"#a3c2f244":"#ece6da13");h.addColorStop(.86,d===0?"#a3c2f244":"#ece6da13");h.addColorStop(1,"#ece6da00");
+  stroke(cx-extent,cy+d,cx+extent,cy+d,h);
  }
- for(let i=0;i<60;i++){const angle=i*Math.PI/30,ri=i%5===0?179:186,ro=197;stroke(cx+Math.cos(angle)*ri,cy+Math.sin(angle)*ri,cx+Math.cos(angle)*ro,cy+Math.sin(angle)*ro,i%5===0?"#a3c2f2ce":"#ece6da60",i%5===0?2.5:1.5)}
- for(const [start,end,color] of [[-2.85,-1.85,C.warm],[-.0,.95,C.cool]]){ctx.beginPath();ctx.arc(cx,cy,R,start,end);ctx.strokeStyle=color;ctx.lineWidth=4;ctx.lineCap="round";ctx.stroke()}
+ for(let i=0;i<12;i++){
+  ctx.beginPath();ctx.arc(cx,cy,(86+i*29)*k,0,Math.PI*2);
+  ctx.strokeStyle=i%3===0?"#a3c2f24c":"#ece6da1d";ctx.lineWidth=i%3===0?2:1;ctx.stroke();
+ }
+ for(let i=0;i<72;i++){const a=i*Math.PI/36,ri=(i%6===0?174:184)*k,ro=194*k;
+  stroke(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri,cx+Math.cos(a)*ro,cy+Math.sin(a)*ro,i%6===0?"#a3c2f29c":"#ece6da45",i%6===0?2:1);
+ }
+ ctx.beginPath();ctx.arc(cx,cy,209*k,Math.PI*1.07,Math.PI*1.75);ctx.strokeStyle="#f2a65eaa";ctx.lineWidth=3;ctx.stroke();
+ ctx.beginPath();ctx.arc(cx,cy,209*k,Math.PI*.07,Math.PI*.75);ctx.strokeStyle="#a3c2f2aa";ctx.lineWidth=3;ctx.stroke();
  ctx.restore();
  let seed=8129;for(let i=0;i<15000;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%W;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%H;ctx.fillStyle=i%3?"#ece6da07":"#00000012";ctx.fillRect(x,y,1+(i%2),1)}
  for(let x=80;x<=1840;x+=22)stroke(x,54,x,54+(x%5===0?13:6),"#ece6da30");
@@ -93,9 +104,10 @@ function render(){
  line(en?"COMPLETED":"ДАТА ВЫПУСКА",906,875,19,C.cool,mono,600,445);
  line(getDate(intl?"en":"ru"),906,922,29,C.paper,body,500,445);
  line("ID / "+id,906,961,21,C.mute,mono,600,445);
- // A solid, upright monogram in the untouched inner circle.
- line("N/P",1640,481,72,C.paper,display,800,195,"center");
- line(en?"ALUMNI / 04":"ВЫПУСК / 04",1640,514,18,C.cool,mono,600,170,"center");
+ // Restore the original outlined and slightly tilted N/P emblem.
+ ctx.save();ctx.translate(1640,465);ctx.rotate(-.08);ctx.textAlign="center";ctx.font=font(display,94,800);ctx.strokeStyle="#a3c2f2bb";ctx.lineWidth=2;ctx.strokeText("N/P",0,26);ctx.restore();
+ line(en?"ALUMNI / 04":"ВЫПУСК / 04",1640,550,20,C.cool,mono,600,340,"center");
+ line(en?"FILMMAKING + AI":"ВИДЕО + ИИ",1640,578,15,C.mute,mono,400,320,"center");
  line(en?"VERIFY CERTIFICATE":"ПРОВЕРКА СЕРТИФИКАТА",1640,695,21,C.cool,mono,600,395,"center");
  qrReady=false;try{qr(url);qrReady=true}catch(e){ctx.strokeStyle=C.rec;ctx.strokeRect(1510,720,260,260);line("QR / ERROR",1640,857,24,C.rec,mono,600,260,"center")}
  line("NEURO-PROD.RU",1640,1010,19,C.paper,mono,600,395,"center");
