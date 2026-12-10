@@ -10,3 +10,6 @@
 @media(max-width:600px){.np-nav{gap:3px;padding:5px 12px 7px}.np-nav a{padding:6px 7px;font-size:11px}.np-nav a.np-account{margin-left:0}}
 
 .np-nav a.np-account{font-weight:600}.np-nav a.np-account::before{content:"";display:inline-block;width:10px;height:10px;border:1px solid currentColor;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* Shared header: one account entry, clear active section */
+.np-nav a.np-account{margin-left:auto;display:inline-flex;align-items:center;gap:6px}.np-nav a.np-account::before{width:13px;height:13px;margin:0;border:0;border-radius:0;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2M12 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'/%3E%3C/svg%3E") center/contain no-repeat}.np-nav a.np-admin{border:1px solid #f2a65e44}.np-nav a.np-admin[aria-current="page"]{background:#f2a65e;color:#111214}@media(max-width:600px){.np-nav a.np-account{margin-left:0}}
