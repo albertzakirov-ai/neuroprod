@@ -1,0 +1,10 @@
+/* Shared platform navigation, isolated from page styles */
+.np-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:7px clamp(16px,4vw,36px) 9px;border-top:1px solid #ece6da18;font:500 12px/1.35 "Golos Text",system-ui,sans-serif}
+.np-nav a{color:#c3bdb3;text-decoration:none;padding:7px 10px;border-radius:4px;white-space:nowrap;transition:background .15s,color .15s}
+.np-nav a:hover,.np-nav a:focus-visible{color:#ece6da;background:#ece6da10}
+.np-nav a[aria-current="page"]{color:#111214;background:#ece6da}
+.np-nav a.np-account{margin-left:auto;color:#a3c2f2;border:1px solid #a3c2f244}
+.np-nav a.np-admin{color:#f2a65e}
+.np-nav a.np-admin[aria-current="page"],.np-nav a.np-account[aria-current="page"]{background:#a3c2f2;color:#111214}
+.np-nav [hidden]{display:none!important}
+@media(max-width:600px){.np-nav{gap:3px;padding:5px 12px 7px}.np-nav a{padding:6px 7px;font-size:11px}.np-nav a.np-account{margin-left:0}}
