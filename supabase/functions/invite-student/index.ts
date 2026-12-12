@@ -21,6 +21,16 @@ function requireOK<T>(r: { data: T; error: unknown }): T {
   return r.data;
 }
 
+// A correction is intentionally restricted to an unused, empty account.
+function emptyDraft(d: { photo_path?: unknown; bio?: unknown; socials?: unknown; works?: unknown }) {
+  const emptyList = (v: unknown) => v == null || (Array.isArray(v) && v.length === 0);
+  return (d.photo_path == null || d.photo_path === "") && (d.bio == null || d.bio === "") &&
+    emptyList(d.socials) && emptyList(d.works);
+}
+function unusedAccount(u: { email_confirmed_at?: string | null; last_sign_in_at?: string | null } | null | undefined) {
+  return !!u && !u.email_confirmed_at && !u.last_sign_in_at;
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (origin && origin !== ORIGIN) return reply(403, { error: "Недопустимый источник запроса." });
@@ -46,14 +56,14 @@ Deno.serve(async (req: Request) => {
     const action = body?.action;
     if (typeof profileId !== "string" || !/^NP-(?:[0-9]{4}|TEST)-[0-9]{3,}$/.test(profileId))
       throw new RequestError(400, "Некорректный ID выпускника.");
-    if (!["invite", "status", "recovery"].includes(action)) throw new RequestError(400, "Неизвестное действие.");
+    if (!["invite", "status", "recovery", "correct_email"].includes(action)) throw new RequestError(400, "Неизвестное действие.");
     const profile = requireOK(await db.from("alumni_profiles").select("id,name").eq("id", profileId).maybeSingle());
     if (!profile) throw new RequestError(404, "Профиль не найден.");
-    let draft = requireOK(await db.from("alumni_drafts").select("profile_id,owner_id").eq("profile_id", profileId).maybeSingle());
+    let draft = requireOK(await db.from("alumni_drafts").select("profile_id,owner_id,photo_path,bio,socials,works").eq("profile_id", profileId).maybeSingle());
     if (action === "status") {
       if (!draft?.owner_id) return reply(200, { bound: false });
       const account = requireOK(await db.auth.admin.getUserById(draft.owner_id)).user;
-      return reply(200, { bound: true, email: account?.email || null, confirmed: !!account?.email_confirmed_at, signed_in: !!account?.last_sign_in_at });
+      return reply(200, { bound: true, email: account?.email || null, confirmed: !!account?.email_confirmed_at, signed_in: !!account?.last_sign_in_at, can_correct_email: unusedAccount(account) && emptyDraft(draft) });
     }
     if (action === "recovery") {
       if (!draft?.owner_id) throw new RequestError(409, "Сначала выдай доступ.");
@@ -68,6 +78,64 @@ Deno.serve(async (req: Request) => {
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       throw new RequestError(400, "Укажи корректную электронную почту.");
+    if (action === "correct_email") {
+      if (!draft?.owner_id) throw new RequestError(409, "Сначала выдай доступ.");
+      const previousOwner = draft.owner_id;
+      const previous = requireOK(await db.auth.admin.getUserById(previousOwner)).user;
+      const expectedEmail = typeof body.expected_email === "string" ? body.expected_email.trim().toLowerCase() : "";
+      if (!previous?.email || previous.email.toLowerCase() !== expectedEmail)
+        throw new RequestError(409, "Почта изменилась. Обнови карточку и проверь адрес.");
+      if (email === expectedEmail) throw new RequestError(400, "Новая почта совпадает со старой.");
+      if (!unusedAccount(previous) || !emptyDraft(draft))
+        throw new RequestError(409, "Аккаунт уже активирован или содержит данные. Нужна отдельная проверка владельца.");
+      if (previousOwner === caller || requireOK(await db.from("alumni_admins").select("user_id").eq("user_id", previousOwner).maybeSingle()))
+        throw new RequestError(403, "Нельзя менять доступ администратора.");
+      // Never transfer the old Auth identity: an outstanding invitation to the wrong
+      // address must not be able to access the profile after the owner is switched.
+      let replacement = null;
+      for (let page = 1; page <= 20; page++) {
+        const result = requireOK(await db.auth.admin.listUsers({ page, perPage: 1000 }));
+        replacement = result.users.find(u => u.email?.toLowerCase() === email) || null;
+        if (replacement || result.users.length < 1000) break;
+        if (page === 20) throw new RequestError(503, "Превышен лимит поиска аккаунтов.");
+      }
+      const existing = !!replacement;
+      if (replacement) {
+        if (replacement.id === caller || requireOK(await db.from("alumni_admins").select("user_id").eq("user_id", replacement.id).maybeSingle()))
+          throw new RequestError(403, "Нельзя привязать аккаунт администратора.");
+        const other = requireOK(await db.from("alumni_drafts").select("profile_id").eq("owner_id", replacement.id).maybeSingle());
+        if (other) throw new RequestError(409, "Эта почта уже привязана к профилю.");
+        if (!unusedAccount(replacement)) throw new RequestError(409, "Новая почта принадлежит активированному аккаунту. Требуется отдельная проверка.");
+      } else {
+        const invited = await db.auth.admin.inviteUserByEmail(email, { redirectTo: STUDIO });
+        if (invited.error || !invited.data.user)
+          throw new RequestError(502, "Не удалось отправить новое приглашение. Старый доступ не изменён. Проверь журнал Auth и повтори.");
+        replacement = invited.data.user;
+      }
+      if (!replacement || replacement.id === previousOwner)
+        throw new RequestError(409, "Не удалось создать отдельный аккаунт.");
+      // Re-read old Auth state after inviting; compare-and-swap the draft owner and
+      // empty content snapshot to avoid overwriting a concurrent profile edit.
+      const latest = requireOK(await db.auth.admin.getUserById(previousOwner)).user;
+      if (!unusedAccount(latest) || latest?.email?.toLowerCase() !== expectedEmail)
+        throw new RequestError(409, "Старый аккаунт изменился. Доступ не перенесён; новое приглашение могло быть отправлено.");
+      let update = db.from("alumni_drafts").update({ owner_id: replacement.id })
+        .eq("profile_id", profileId).eq("owner_id", previousOwner);
+      for (const key of ["photo_path", "bio", "socials", "works"] as const) {
+        const value = draft[key];
+        update = value == null ? update.is(key, null) : update.eq(key, Array.isArray(value) ? JSON.stringify(value) : value);
+      }
+      const switched = await update.select("profile_id").maybeSingle();
+      if (switched.error || !switched.data)
+        throw new RequestError(409, "Профиль изменился или новая почта уже занята. Доступ не перенесён; новое приглашение могло быть отправлено.");
+      if (existing) {
+        const sent = await mail.auth.resetPasswordForEmail(email, { redirectTo: STUDIO });
+        return reply(200, { bound: true, email, message: sent.error
+          ? "Почта исправлена. Старый аккаунт отвязан; письмо не отправлено. Отправь восстановление доступа из карточки."
+          : "Почта исправлена. Старый аккаунт отвязан; запрошено письмо восстановления на новый адрес." });
+      }
+      return reply(200, { bound: true, email, message: "Почта исправлена. Старый аккаунт отвязан, приглашение отправлено на новый адрес." });
+    }
     if (draft?.owner_id) throw new RequestError(409, "Этот профиль уже привязан. Используй восстановление доступа.");
     if (!draft) {
       const created = await db.from("alumni_drafts").insert({ profile_id: profileId }).select("profile_id,owner_id").single();
