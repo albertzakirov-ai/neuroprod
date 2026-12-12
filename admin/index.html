@@ -77,10 +77,10 @@ function inlinePlayer(value,poster,title){
  else{n.title=title||"Видео проекта";n.loading="lazy";n.allowFullscreen=true;n.allow="encrypted-media; fullscreen; picture-in-picture";n.referrerPolicy="strict-origin-when-cross-origin"}
  n.src=src;return n;
 }
-async function accessAction(action,id,email){
+async function accessAction(action,id,email,expectedEmail){
  const session=check(await client.auth.getSession())?.session;
  if(!session?.access_token)throw Error("Войди в админку заново.");
- const r=await fetch(base+"/functions/v1/invite-student",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action,profile_id:id,email}),cache:"no-store"});
+ const r=await fetch(base+"/functions/v1/invite-student",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action,profile_id:id,email,expected_email:expectedEmail}),cache:"no-store"});
  let data;try{data=await r.json()}catch{throw Error("Сервер выдачи доступа недоступен ("+r.status+").")}
  if(!r.ok||data.error)throw Error(data.error||data.message||(r.status===404?"Серверная функция выдачи доступа ещё не подключена.":"Ошибка сервера "+r.status));
  return data;
@@ -104,7 +104,18 @@ function renderAccess(box,p,d){
   const result=await accessAction("recovery",id);status(result.message);
  });
  recovery.hidden=true;box.append(recovery);
- const refresh=async()=>{try{const result=await accessAction("status",id);if(!info.isConnected||!admin)return;accountEmail=result.email||null;info.textContent=(accountEmail||"Почта не указана")+" · "+(result.signed_in?"Вход выполнен":result.confirmed?"Почта подтверждена":"Ожидает активации");recovery.hidden=!accountEmail}catch(e){if(info.isConnected&&admin)info.textContent="Аккаунт привязан. Не удалось получить статус: "+e.message}};
+ const correction=el("div","");correction.hidden=true;
+ const newEmail=field("Новая электронная почта","","email");newEmail.i.placeholder="student@example.com";newEmail.i.autocomplete="off";newEmail.i.maxLength=254;
+ const correctButton=button("Исправить почту и отправить приглашение",async()=>{
+  const value=newEmail.i.value.trim().toLowerCase();
+  if(!accountEmail||!value||!newEmail.i.validity.valid)throw Error("Укажи корректную новую почту.");
+  if(value===accountEmail.toLowerCase())throw Error("Новая почта совпадает со старой.");
+  if(!confirm("Исправить почту выпускника «"+p.name+"»?\n"+accountEmail+" → "+value+"\nСтарый аккаунт потеряет доступ к профилю. На новый адрес будет запрошено письмо."))return;
+  status("Исправляем почту…");const result=await accessAction("correct_email",id,value,accountEmail);await reload();status(result.message);
+ },"primary");
+ correction.append(newEmail.w,el("p","note","Если в приглашении была ошибка, укажи новый адрес. Профиль и QR-код сохранятся, прежний аккаунт будет отвязан."),correctButton);box.append(correction);
+ const correctionNote=el("p","note");correctionNote.hidden=true;box.append(correctionNote);
+ const refresh=async()=>{correction.hidden=true;correctionNote.hidden=true;recovery.hidden=true;try{const result=await accessAction("status",id);if(!info.isConnected||!admin)return;accountEmail=result.email||null;info.textContent=(accountEmail||"Почта не указана")+" · "+(result.signed_in?"Вход выполнен":result.confirmed?"Почта подтверждена":"Ожидает активации");recovery.hidden=!accountEmail;correction.hidden=!(accountEmail&&result.can_correct_email===true);if(correction.hidden){correctionNote.textContent=result.can_correct_email===undefined?"Исправление почты требует обновления серверной функции.":"Если аккаунт уже активирован или в нём есть данные, смена почты требует отдельной проверки владельца.";correctionNote.hidden=false}}catch(e){if(info.isConnected&&admin)info.textContent="Аккаунт привязан. Не удалось получить статус: "+e.message}};
  box.append(button("Проверить состояние",refresh));void refresh();
 }
 function renderDetail(id){const p=profiles.find(x=>x.id===id);if(!p)return;const d=drafts.find(x=>x.profile_id===id),box=$("detail");box.replaceChildren(el("div","mono warm",p.id+" · "+(p.published?"Опубликован":"Не опубликован")),el("h2","",p.name));box.append(el("div","rule"),el("h3","","01 / Приглашение и доступ"));renderAccess(box,p,d);box.append(el("div","rule"),el("h3","","02 / Данные выпускника"));const n=field("Имя и фамилия",p.name),c=cohortField(p.cohort),o=field("Порядок в каталоге",p.sort_order,"number");n.i.maxLength=160;const g=el("div","grid");g.append(n.w,c.w,o.w);box.append(g,button("Сохранить данные",async()=>{if(!n.i.value.trim())throw Error("Укажи имя.");const order=o.i.value===""?null:Number(o.i.value);if(order!==null&&!Number.isSafeInteger(order))throw Error("Порядок должен быть целым числом.");check(await client.from("alumni_profiles").update({name:n.i.value.trim(),cohort:c.i.value.trim()||"уточняется",sort_order:order}).eq("id",id).select("id").single());await reload();status("Данные обновлены.")},"primary"));
