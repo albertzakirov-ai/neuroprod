@@ -138,7 +138,7 @@ Deno.serve(async (req: Request) => {
     }
     if (draft?.owner_id) throw new RequestError(409, "Этот профиль уже привязан. Используй восстановление доступа.");
     if (!draft) {
-      const created = await db.from("alumni_drafts").insert({ profile_id: profileId }).select("profile_id,owner_id").single();
+      const created = await db.from("alumni_drafts").insert({ profile_id: profileId }).select("profile_id,owner_id,photo_path,bio,socials,works").single();
       if (created.error?.code === "23505") throw new RequestError(409, "Профиль обновился. Повтори действие.");
       draft = requireOK(created);
     }
