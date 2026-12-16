@@ -25,9 +25,21 @@
 #catalog{scroll-margin-top:54px}
 @media(max-width:600px){.hero-inner{padding-block:24px 20px}.hud{margin-bottom:12px}.hero h1{font-size:clamp(25px,7vw,41px)}.bar{padding-block:8px;gap:8px}.bar .brand{font-size:10px}.bar .mono{font-size:10px}.stats{gap:9px 17px}.stats strong{font-size:16px;margin-right:3px}.stats .mono{font-size:9px}.section{padding-block:20px}.student{grid-template-columns:23px 29px minmax(0,1fr) auto 16px;gap:7px;padding:9px 7px;min-height:54px}.mini-avatar{width:27px;height:27px}.student .mono{font-size:9px}.student-meta .count{display:none}.expand-inner>.featured{padding:13px;margin:0 6px 9px}.featured .portfolio{grid-template-columns:repeat(2,minmax(0,1fr))}.controls select{max-width:42%}}
 @media(prefers-reduced-motion:reduce){.expand-panel,.student .arrow{transition:none!important}}
+.personal-view header .np-nav,.personal-view main>.hero,.personal-view #catalog>.controls,.personal-view #catalog>.slate,.personal-view main>section:not(#catalog),.personal-view footer a,.personal-view header .brand{display:none!important}
+.personal-view #catalog{max-width:1100px;padding-block:clamp(20px,5vw,56px);min-height:65vh;scroll-margin-top:0}
+.personal-view header .bar{min-height:46px;justify-content:space-between}
+.personal-view header .bar::before{content:"НЕЙРО/ПРОДАКШН";font:700 12px var(--display);letter-spacing:.03em}
+.personal-view .featured{margin:0;padding:clamp(18px,4vw,36px);border-color:var(--line)}
+.personal-view .featured .profile{gap:clamp(16px,3vw,30px);margin-top:16px;align-items:start}
+.personal-view .featured .avatar{width:clamp(72px,15vw,150px);height:auto;aspect-ratio:1;object-fit:cover}
+.personal-view .featured h2{font-size:clamp(24px,4.5vw,44px);overflow-wrap:anywhere}
+.personal-view .featured .profile-copy p{font-size:15px;overflow-wrap:anywhere}
+.personal-view .featured .portfolio{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.personal-view .featured .work h3{font-size:16px}.personal-view .featured .work p{font-size:14px}
+@media(max-width:600px){.personal-view .featured .portfolio{grid-template-columns:1fr;gap:12px}.personal-view .featured .profile{gap:12px}}
 </style><link rel="stylesheet" href="../platform/navigation.css?v=3">
 </head>
-<body><header><div class="wrap bar"><a class="brand" href="../">НЕЙРО<i>/</i>ПРОДАКШН</a><span class="mono muted"><span class="dot"></span>ALUMNI</span></div><nav class="np-nav" aria-label="Навигация платформы" data-np-public="true"><a href="../">Главная</a><a href="../courses/neuroproduction/">Обучение</a><a href="../alumni/" aria-current="page">Выпускники</a><a href="../creator/">Creator Studio</a><a href="../studio/" class="np-account">Личный кабинет</a><a href="../admin/" class="np-admin" data-np-admin hidden>Control Room</a></nav></header>
+<body><script>if(new URLSearchParams(location.search).has("id"))document.documentElement.classList.add("personal-view");</script><header><div class="wrap bar"><a class="brand" href="../">НЕЙРО<i>/</i>ПРОДАКШН</a><span class="mono muted"><span class="dot"></span>ALUMNI</span></div><nav class="np-nav" aria-label="Навигация платформы" data-np-public="true"><a href="../">Главная</a><a href="../courses/neuroproduction/">Обучение</a><a href="../alumni/" aria-current="page">Выпускники</a><a href="../creator/">Creator Studio</a><a href="../studio/" class="np-account">Личный кабинет</a><a href="../admin/" class="np-admin" data-np-admin hidden>Control Room</a></nav></header>
 <main><section class="hero"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="wrap hero-inner"><div class="hud mono"><span class="warm"><span class="dot"></span>REC / GRADUATES</span><span class="cool">3200K — 5600K</span></div><p class="mono warm">Курс Альберта Закирова / Alumni</p><h1>NEURO<span>ALUMNI.</span></h1><p class="lead">От идеи до готового кадра. Знакомьтесь с выпускниками Нейро/продакшн и смотрите их работы.</p><div class="stats"><div><strong id="count">—</strong><span class="mono muted">Выпускников</span></div><div><strong id="projects">—</strong><span class="mono muted">Работ</span></div><div><strong>04</strong><span class="mono muted">Недели обучения</span></div></div></div></section>
 <section class="wrap section" id="catalog"><div class="slate mono"><span class="warm">01 / Выпускники</span><span class="rule"></span><span class="cool">ALUMNI INDEX</span></div><div id="notice" class="notice" role="status">Загружаем опубликованные профили…</div><div class="controls"><input id="search" type="search" aria-label="Поиск выпускника" placeholder="Найти выпускника…"><select id="cohort" aria-label="Фильтр по потоку"><option value="">Все потоки</option></select><a id="reset" class="btn hidden" href="./#catalog">Все выпускники</a></div><div id="list" class="list" aria-live="polite" aria-busy="true"></div></section>
 <section class="wrap section"><div class="slate mono"><span class="warm">02 / Community</span><span class="rule"></span><span class="cool">YOUR NEXT FRAME</span></div><h2 style="font-size:clamp(22px,3vw,34px)">Твоя история продолжается.</h2><p class="muted">Выпускники могут обновлять портфолио в личном кабинете. Новые работы появляются в каталоге после модерации.</p><a class="btn primary" href="../studio/">Личный кабинет ↗</a> <a class="btn" href="https://www.instagram.com/albertzakirov/" target="_blank" rel="noopener noreferrer">Связаться с Альбертом ↗</a></section></main>
@@ -39,7 +51,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,str)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(str!==undefined)n.textContent=str;return n};
 function safeUrl(s){if(typeof s!=="string"||!s)return null;try{const u=new URL(s,location.href);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}}
 function link(id){const u=new URL(location.href);u.search="";u.hash="catalog";u.searchParams.set("id",id);return u.href}
-const requested=new URLSearchParams(location.search).get("id");
+const requested=new URLSearchParams(location.search).get("id"),personalView=new URLSearchParams(location.search).has("id");
 let data=[],selected=null,openId=null;
 function inlinePlayer(value,poster,title){
  let u;try{u=new URL(value);if(u.protocol!=="https:"||u.username||u.password)return null}catch{return null}
@@ -90,10 +102,11 @@ const publicFields="id,name,cohort,photo,bio,socials,works,certificate_issued,gr
 function normalizeCohort(v){const s=String(v??"").trim();if(!s||s.toLocaleLowerCase("ru")==="уточняется")return "уточняется";return /^\d+(?:[.,]0+)?$/.test(s)?String(Number(s.replace(",","."))):s}
 function objectList(v){return Array.isArray(v)?v.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)):[]}
 function mapProfile(p){return {id:p.id,name:p.name.trim(),cohort:normalizeCohort(p.cohort),photo:safeUrl(p.photo),bio:typeof p.bio==="string"?p.bio:"",socials:objectList(p.socials),works:objectList(p.works),certificateIssued:p.certificate_issued===true,date:typeof p.graduation_date==="string"?p.graduation_date:null}}
-async function fetchPublished(){
+async function fetchPublished(onlyId=null){
  const u=new URL(DB+"/rest/v1/alumni_profiles");
  u.searchParams.set("select",publicFields);
  u.searchParams.set("published","eq.true");
+ if(onlyId!==null)u.searchParams.set("id","eq."+onlyId);
  u.searchParams.set("order","sort_order.asc.nullslast,id.asc");
  const result=[],pageSize=500;
  for(let offset=0;;offset+=pageSize){
@@ -107,7 +120,35 @@ async function fetchPublished(){
  return result;
 }
 function notice(message){$("notice").textContent=message;$("notice").classList.toggle("hidden",!message)}
+async function initPersonal(){
+ const list=$("list");
+ notice("Загружаем персональное портфолио…");
+ try{
+  let p=DEMO.find(x=>x.id===requested)||null;
+  if(!p){
+   if(!/^NP-\d{4}-\d{3,}$/.test(requested||"")){notice("Персональная страница не найдена. Проверьте ссылку.");return}
+   const rows=await fetchPublished(requested);
+   p=rows.find(x=>x.id===requested)||null;
+   if(!p){notice("Этот профиль не опубликован или не найден. Проверьте ссылку.");return}
+   try{
+    const u=new URL(DB+"/rest/v1/alumni_certificates");
+    u.searchParams.set("select","profile_id,name_ru,name_en,cohort,graduation_date,issued_at");
+    u.searchParams.set("profile_id","eq."+requested);
+    const res=await fetch(u.href,{headers:{apikey:PUBLIC_KEY,Accept:"application/json"},cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+    if(!res.ok)throw Error("HTTP "+res.status);
+    const certs=await res.json();
+    p.verifiedCertificate=Array.isArray(certs)?certs.find(x=>x.profile_id===requested)||null:null;
+    p.certificateIssued=!!p.verifiedCertificate;
+   }catch(e){p.certificateIssued=false;p.verificationUnavailable=true}
+  }
+  document.title=p.name+" — портфолио | НЕЙРО/ПРОДАКШН";
+  list.replaceChildren(featured(p));
+  notice(p.demo?"Демонстрационный профиль. Это пример, не подтверждение выдачи сертификата.":p.verificationUnavailable?"Проверка реестра сертификатов временно недоступна.":"");
+ }catch(e){notice("Не удалось загрузить персональную страницу. Попробуйте обновить её позже.")}
+ finally{list.setAttribute("aria-busy","false")}
+}
 async function init(){
+ if(personalView){await initPersonal();return}
  $("search").addEventListener("input",render);$("cohort").addEventListener("change",render);
  let failed=false;
  try{data=await fetchPublished()}catch(e){failed=true;console.warn("Alumni catalogue:",e);data=[]}
