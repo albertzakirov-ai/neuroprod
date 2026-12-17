@@ -1518,8 +1518,8 @@ window.addEventListener('keyup', e => {
 window.addEventListener('blur', () => { if (held.size && flyMoved) { held.clear(); flyMoved = false; afterCamEdit(); } held.clear(); });
 
 // ---------- operator mode: record the camera independently of animated objects
-const op = { phase:'closed', keys:new Set(), velocity:new THREE.Vector3(), drag:null,
-  speed:3, sensitivity:1, smooth:0.14, rate:1, target:null, yaw:0, pitch:0, roll:0,
+const op = { phase:'closed', keys:new Set(), velocity:new THREE.Vector3(), acceleration:new THREE.Vector3(), drag:null,
+  speed:3, sensitivity:1, smooth:0.18, rate:1, target:null, yaw:0, pitch:0, roll:0,
   samples:[], lastPose:null, nextFrame:1, paused:false, base:null, originalTime:0, originalView:'editor', selectedTake:'', uiTick:0 };
 const opPanel = $('#operatorPanel');
 const opCanvas = renderer.domElement;
@@ -1534,7 +1534,7 @@ function opSyncAngles() {
   op.yaw = shotCam.rotation.y; op.pitch = shotCam.rotation.x; op.roll = shotCam.rotation.z;
 }
 function opClearInput() {
-  op.keys.clear(); op.velocity.set(0,0,0);
+  op.keys.clear(); op.velocity.set(0,0,0); op.acceleration.set(0,0,0);
   if (op.drag !== null) { try { opCanvas.releasePointerCapture(op.drag.id); } catch (_) {} }
   op.drag = null;
 }
@@ -1565,7 +1565,7 @@ function opRenderPanel() {
     <div class="opProgress"><i id="opProgress" style="width:${time/settings.duration*100}%"></i></div>
     <label class="opField">Время сцены<select id="opRate" ${rec?'disabled':''}>${[.25,.5,1].map(r=>'<option value="'+r+'" '+(r===op.rate?'selected':'')+'>'+r+'×</option>').join('')}</select></label>
     <label class="opField">Скорость полёта <output id="opSpeedOut">${op.speed.toFixed(1)} м/с</output><input id="opSpeed" aria-label="Скорость полёта" type="range" min="0.5" max="15" step="0.5" value="${op.speed}"></label>
-    <label class="opField">Плавность<select id="opSmooth"><option value="0.035" ${op.smooth===.035?'selected':''}>Быстрая</option><option value="0.14" ${op.smooth===.14?'selected':''}>Плавная</option><option value="0.32" ${op.smooth===.32?'selected':''}>Очень плавная</option></select></label>
+    <label class="opField">Плавность<select id="opSmooth"><option value="0.075" ${op.smooth===.075?'selected':''}>Быстрая</option><option value="0.18" ${op.smooth===.18?'selected':''}>Плавная</option><option value="0.32" ${op.smooth===.32?'selected':''}>Очень плавная</option></select></label>
     <label class="opField">Объектив<select id="opFocal">${lenses.map(f=>'<option value="'+f+'" '+(f===Math.round(cam.focal)?'selected':'')+'>'+f+' мм</option>').join('')}</select></label>
     <label class="opField">Взгляд<select id="opTarget">${targetOptions}</select></label>
     <div class="opControls"><b>W A S D</b> — движение · <b>Q E</b> — вниз / вверх<br><b>Мышь + ЛКМ</b> — взгляд · <b>Shift</b> — быстрее<br><b>Alt</b> — точнее · <b>Пробел</b> — ${stage?'запись':'пауза / продолжить'}</div>
@@ -1610,7 +1610,7 @@ function opStage() {
 }
 function opStart() {
   if (op.phase !== 'stage') return;
-  opClearInput(); time = 0; applyObjectTime(0); opAim();
+  opClearInput(); time = 0; applyObjectTime(0);
   op.samples = [{ t:0, ...camPose() }]; op.lastPose = op.samples[0];
   op.nextFrame = 1; op.paused = false; op.uiTick = 0;
   opApplyPhase('record'); updateTimeUI(); drawTimeline();
@@ -1621,15 +1621,35 @@ function opTogglePause() {
   op.paused = !op.paused; opClearInput(); opRenderPanel();
   document.activeElement?.blur();
 }
-function opAim() {
+const opAimMatrix = new THREE.Matrix4(), opAimQuat = new THREE.Quaternion();
+function opAim(dt) {
   if (op.target && objects.has(op.target)) {
     const target = trackPoint(op.target);
-    if (target.distanceToSquared(shotCam.position)>0.0001) shotCam.lookAt(target);
+    if (target.distanceToSquared(shotCam.position)<=0.0001) return;
+    if (dt===undefined) { shotCam.lookAt(target); return; }
+    opAimMatrix.lookAt(shotCam.position,target,shotCam.up);
+    opAimQuat.setFromRotationMatrix(opAimMatrix);
+    shotCam.quaternion.slerp(opAimQuat,1-Math.exp(-dt/Math.max(.035,op.smooth*.32)));
+  }
+}
+// Critically damped velocity: continuous acceleration on key changes and exact
+// time integration. This acts like an analogue controller with physical inertia.
+function opIntegrateVelocity(target, dt) {
+  if (!(dt>0)) return;
+  const w=1/Math.max(.035,op.smooth), e=Math.exp(-w*dt);
+  const c0=-Math.expm1(-w*dt)/w;
+  const c1=(1-(1+w*dt)*e)/(w*w);
+  for(let i=0;i<3;i++){
+    const goal=target.getComponent(i), v=op.velocity.getComponent(i);
+    const x=v-goal, a=op.acceleration.getComponent(i), b=a+w*x;
+    // Analytical integral of the damped speed; consistent at 30/60/120 Hz.
+    shotCam.position.setComponent(i,shotCam.position.getComponent(i)+goal*dt+x*c0+b*c1);
+    op.velocity.setComponent(i,goal+(x+b*dt)*e);
+    op.acceleration.setComponent(i,(a-w*b*dt)*e);
   }
 }
 function opMotion(dt) {
-  if (op.target) opAim();
-  else {
+  if (!op.target) {
     const a = 1-Math.exp(-dt/Math.max(.01,op.smooth*.55));
     shotCam.rotation.set(shotCam.rotation.x+(op.pitch-shotCam.rotation.x)*a,
       shotCam.rotation.y+(op.yaw-shotCam.rotation.y)*a, shotCam.rotation.z+(op.roll-shotCam.rotation.z)*a,'YXZ');
@@ -1649,10 +1669,13 @@ function opMotion(dt) {
   if (k.has('ShiftLeft')||k.has('ShiftRight')) speed*=3;
   if (k.has('AltLeft')||k.has('AltRight')) speed*=.2;
   if (dir.lengthSq()>0) dir.normalize().multiplyScalar(speed);
-  op.velocity.lerp(dir,1-Math.exp(-dt/Math.max(.01,op.smooth)));
-  shotCam.position.addScaledVector(op.velocity,dt);
-  if(shotCam.position.y<.08){shotCam.position.y=.08;op.velocity.y=Math.max(0,op.velocity.y);}
-  opAim();
+  opIntegrateVelocity(dir,dt);
+  if(shotCam.position.y<.08){
+    shotCam.position.y=.08;
+    op.velocity.y=Math.max(0,op.velocity.y);
+    op.acceleration.y=Math.max(0,op.acceleration.y);
+  }
+  opAim(dt);
 }
 function opPoseAfter(previous) {
   const p = camPose();
@@ -1673,8 +1696,8 @@ function opSimplify(samples) {
     for(let i=a+1;i<b;i++){
       const p=samples[i], u=(p.t-samples[a].t)/Math.max(1e-8,samples[b].t-samples[a].t);
       const q=opInterpolate(samples[a],samples[b],u,p.t);
-      const error=Math.max(Math.hypot(...p.pos.map((v,j)=>v-q.pos[j]))/.025,
-        ...p.rot.map((v,j)=>Math.abs(v-q.rot[j])/.35),Math.abs(p.focal-q.focal)/.5);
+      const error=Math.max(Math.hypot(...p.pos.map((v,j)=>v-q.pos[j]))/.008,
+        ...p.rot.map((v,j)=>Math.abs(v-q.rot[j])/.2),Math.abs(p.focal-q.focal)/.5);
       if(error>worst){worst=error;idx=i;}
     }
     if(idx>=0){keep.add(idx);stack.push([a,idx],[idx,b]);}
