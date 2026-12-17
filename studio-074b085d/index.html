@@ -201,6 +201,7 @@ details.cheat p{margin:0;line-height:1.55}
 /* Operator mode is separate from traditional keyframe editing. */
 #left{grid-column:1}#viewport{grid-column:2}#right{grid-column:3}#operatorPanel{position:relative;grid-column:3;grid-row:2;z-index:10;min-height:0;overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:13px}
 #operatorPanel[hidden]{display:none}
+.opField input.opNumber{flex:0 1 84px;width:84px;min-width:60px}.opGuideIntro{padding:8px 0;border-bottom:1px solid var(--line);margin:8px 0}.opMapHeader{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;margin:10px 0 5px}.opMapHeader span{margin-right:auto}#opMap{display:block;width:100%;aspect-ratio:1/1;border:1px solid var(--line);border-radius:7px;touch-action:none;cursor:crosshair}
 .opHead,.opClock,.opActions{display:flex;align-items:center;justify-content:space-between;gap:8px}.opHead b{font-size:15px}.opSub{font-size:11px;color:var(--muted);line-height:1.45;margin:4px 0}.opClock{font:12px 'JetBrains Mono',monospace;margin-top:12px}.opState{font:600 10px Inter,sans-serif;color:var(--accent);letter-spacing:.07em}.opState.live{color:#ff6969}
 .opProgress{height:3px;border-radius:5px;background:#353942;overflow:hidden;margin:6px 0 12px}.opProgress i{height:100%;display:block;background:var(--accent)}
 .opField{font-size:12px;color:#b9bdc6;display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:8px 0}.opField select{max-width:146px;flex:0 1 auto}.opField output{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text)}.opField input{flex-basis:100%}
@@ -591,12 +592,12 @@ function objCenter(id, out = new THREE.Vector3()) {
   const o = objects.get(id); if (!o) return out.set(0, 1, 0);
   return new THREE.Box3().setFromObject(o.root).getCenter(out);
 }
-function trackPoint(id, out = new THREE.Vector3()) {
+function trackPoint(id, out = new THREE.Vector3(), point = cam.trackPt) {
   const o = objects.get(id); if (!o) return out.set(0, 1, 0);
   const box = new THREE.Box3().setFromObject(o.root);
   box.getCenter(out);
-  if (cam.trackPt === 'feet') out.y = box.min.y + (box.max.y - box.min.y) * 0.06;
-  else if (cam.trackPt === 'face') {
+  if (point === 'feet') out.y = box.min.y + (box.max.y - box.min.y) * 0.06;
+  else if (point === 'face') {
     if (o.type === 'human') return o.root.localToWorld(out.set(0, 1.73, 0.04));
     out.y = box.max.y - (box.max.y - box.min.y) * 0.12;
   }
@@ -1387,7 +1388,7 @@ function renderView() {
 }
 const vtag = $('#vtag');
 function updateHint() {
-  if(operatorManual()){ $('#hint').textContent='Операторский режим · WASD / Q E · ЛКМ + мышь · Shift / Alt · Esc — отменить'; return; }
+  if(operatorManual()){ $('#hint').textContent=op.mode==='manual'?'Операторский режим · WASD / Q E · ЛКМ + мышь · Shift / Alt · Esc — отменить':'Оператор · '+opModeLabels[op.mode]+' · настрой движение справа · Esc — отменить'; return; }
   $('#hint').innerHTML = viewMode === 'editor'
     ? 'ЛКМ — выбрать / вращать вид · ПКМ — сдвиг · колесо — зум · <span class="kbd">W</span><span class="kbd">E</span><span class="kbd">R</span> — двигать/вращать/масштаб · <span class="kbd">K</span> — ключ · <span class="kbd">Пробел</span> — плей · <span class="kbd">C</span> — вид из камеры'
     : 'Вид из камеры: мышь — вращать вокруг цели · колесо — наезд · <span class="kbd">↑↓←→</span> — ехать · <span class="kbd">PgUp</span><span class="kbd">PgDn</span> — выше/ниже · <span class="kbd">Shift</span> — быстрее · <span class="kbd">C</span> — редактор';
@@ -1520,7 +1521,7 @@ window.addEventListener('blur', () => { if (held.size && flyMoved) { held.clear(
 // ---------- operator mode: record the camera independently of animated objects
 const op = { phase:'closed', keys:new Set(), velocity:new THREE.Vector3(), acceleration:new THREE.Vector3(), drag:null,
   speed:3, sensitivity:1, smooth:0.18, rate:1, target:null, yaw:0, pitch:0, roll:0,
-  samples:[], lastPose:null, nextFrame:1, paused:false, base:null, originalTime:0, originalView:'editor', selectedTake:'', uiTick:0 };
+  samples:[], lastPose:null, nextFrame:1, paused:false, base:null, originalTime:0, originalView:'editor', selectedTake:'', uiTick:0, mode:'manual', guide:null, manualPose:null };
 const opPanel = $('#operatorPanel');
 const opCanvas = renderer.domElement;
 const operatorManual = () => op.phase === 'stage' || op.phase === 'record';
@@ -1550,9 +1551,210 @@ function opApplyPhase(phase) {
   else { opPanel.hidden = false; opRenderPanel(); }
   updateHint();
 }
+// Assisted camera modes use scene time; the operator sets geometry, not speed.
+const opModeLabels = { manual:'Свободная камера', orbit:'Облёт', follow:'Сопровождение', route:'Маршрут' };
+const opGuideNum = (v, min, max, fallback) => Number.isFinite(+v) ? Math.max(min, Math.min(max, +v)) : fallback;
+function opGuideInit() {
+  const preferred = op.target || [...objects.values()].find(o=>o.type==='human'||o.type==='car')?.id || objects.keys().next().value || '';
+  const pose=camPose(), root=objects.get(preferred)?.root;
+  const center=root ? root.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0,0,0);
+  const radius=Math.max(1.2,Math.min(30,Math.hypot(pose.pos[0]-center.x,pose.pos[2]-center.z)));
+  return {target:preferred, point:'face', radius, height:Math.max(.15,Math.min(30,pose.pos[1]-center.y)),
+    degrees:360, direction:1, angle:0, focal:Math.round(pose.focal), ease:'flow',
+    routeTarget:op.target||'', route:[pose.pos.slice()], selected:0,
+    mapCenter:[center.x,center.z], mapRadius:Math.max(6,Math.ceil(radius/6)*6)};
+}
+function opGuideSwitch(mode) {
+  if(op.phase!=='stage'||!opModeLabels[mode])return;
+  if(op.mode==='manual')op.manualPose=camPose();
+  opClearInput();
+  if(!op.guide)op.guide=opGuideInit();
+  op.mode=mode;
+  if(mode==='manual'){setCamPose(op.manualPose);opSyncAngles();}
+  else opGuidePreview();
+  opRenderPanel();updateHint();
+}
+function opGuideTarget(id, point) {
+  const root=objects.get(id)?.root;if(!root)return null;
+  const origin=root.getWorldPosition(new THREE.Vector3());
+  const forward=new THREE.Vector3(0,0,1).applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion()));
+  return {origin, heading:Math.atan2(forward.x,forward.z), aim:trackPoint(id,new THREE.Vector3(),point)};
+}
+function opGuideCurve(points) {
+  if(points.length<2)return null;
+  const vs=points.map(p=>new THREE.Vector3(...p));
+  if(vs.length===2)return new THREE.LineCurve3(vs[0],vs[1]);
+  const curve=new THREE.CatmullRomCurve3(vs,false,'centripetal');
+  curve.arcLengthDivisions=Math.max(200,vs.length*100);curve.updateArcLengths();return curve;
+}
+function opGuideProgress(g,u) {
+  return g.ease==='smooth' ? u*u*(3-2*u) : u;
+}
+function opGuideSample(mode,g,u,startHeading,curve) {
+  const k=opGuideProgress(g,u);
+  if(mode==='route'){
+    const p=curve ? curve.getPointAt(k) : new THREE.Vector3(...g.route[0]);
+    p.y=Math.max(.08,p.y);
+    let aim;
+    if(g.routeTarget)aim=opGuideTarget(g.routeTarget,g.point)?.aim;
+    if(!aim && curve){
+      const look=curve.getPointAt(Math.min(1,k+.012));
+      if(look.distanceToSquared(p)<1e-8){const tangent=curve.getTangentAt(k).normalize();look.copy(p).addScaledVector(tangent,1);}
+      aim=look;
+    }
+    if(!aim||aim.distanceToSquared(p)<1e-8){
+      aim=p.clone().add(new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(...op.manualPose.rot.map(v=>v*D2R),'YXZ')));
+    }
+    return {p,aim};
+  }
+  const target=opGuideTarget(g.target,g.point);if(!target)return null;
+  const a=(mode==='orbit'?startHeading:target.heading)+g.angle*D2R+(mode==='orbit'?k*g.degrees*g.direction*D2R:0);
+  const p=target.origin.clone().add(new THREE.Vector3(Math.sin(a)*g.radius,g.height,Math.cos(a)*g.radius));
+  p.y=Math.max(.08,p.y);
+  return {p,aim:target.aim};
+}
+const opGuideCam=new THREE.PerspectiveCamera();
+opGuideCam.rotation.order='YXZ';
+function opGuidePose(sample,g,previous) {
+  opGuideCam.position.copy(sample.p);
+  if(sample.p.distanceToSquared(sample.aim)<1e-8)sample.aim=sample.p.clone().add(new THREE.Vector3(0,0,-1));
+  opGuideCam.lookAt(sample.aim);
+  let rot=[opGuideCam.rotation.x*R2D,opGuideCam.rotation.y*R2D,opGuideCam.rotation.z*R2D];
+  if(previous)rot=rot.map((v,i)=>v+360*Math.round((previous.rot[i]-v)/360));
+  return {pos:sample.p.toArray(),rot,focal:g.focal};
+}
+function opGuidePreview() {
+  const g=op.guide;if(!g||op.mode==='manual')return;
+  applyObjectTime(0);
+  const c=op.mode==='route'?opGuideCurve(g.route):null;
+  const target=opGuideTarget(g.target,g.point);
+  const sample=opGuideSample(op.mode,g,0,target?.heading||0,c);
+  if(sample)setCamPose(opGuidePose(sample,g));
+}
+function opBuildGuideKeys(mode,g,duration) {
+  if(mode==='route'&&g.route.length<2)throw new Error('Добавь хотя бы две точки маршрута');
+  if(mode!=='route'&&!objects.has(g.target))throw new Error('Выбери объект для камеры');
+  const curve=mode==='route'?opGuideCurve(g.route):null;
+  if(curve&&curve.getLength()<.001)throw new Error('Точки маршрута совпадают');
+  const frames=Math.max(1,Math.ceil(duration*settings.fps),mode==='orbit'?Math.ceil(g.degrees/5):1);
+  const n=Math.min(3600,frames);
+  const keys=[];
+  try {
+    applyObjectTime(0);
+    const heading=opGuideTarget(g.target,g.point)?.heading||0;
+    for(let i=0;i<=n;i++){
+      const u=i/n,t=u*duration;applyObjectTime(t);
+      const sample=opGuideSample(mode,g,u,heading,curve);
+      keys.push({t,...opGuidePose(sample,g,keys.at(-1))});
+    }
+  } finally {applyObjectTime(0);}
+  return opSimplify(keys);
+}
+function opGuideGenerate() {
+  if(op.phase!=='stage'||op.mode==='manual')return;
+  try {
+    const keys=opBuildGuideKeys(op.mode,op.guide,settings.duration);
+    const name=opModeLabels[op.mode];
+    opSaveTake(keys,settings.duration,name);
+    toast(name+' · '+settings.duration+' с · дубль готов. Нажми «Смотреть».');
+  } catch(e) {toast(e.message||'Не получилось создать движение');}
+}
+function opGuideUI(lenses) {
+  const g=op.guide,route=op.mode==='route',orbit=op.mode==='orbit';
+  const options=(value,items)=>items.map(([v,label])=>'<option value="'+esc(String(v))+'" '+(String(v)===String(value)?'selected':'')+'>'+esc(label)+'</option>').join('');
+  const targets=[...objects.values()].map(o=>[o.id,o.name]);
+  const select=(label,id,value,items)=>'<label class="opField">'+label+'<select id="'+id+'">'+options(value,items)+'</select></label>';
+  const number=(label,id,value,min,max,step)=>'<label class="opField">'+label+'<input class="opNumber" id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>';
+  return `
+    <div class="opSub opGuideIntro">${route?'Нарисуй путь на виде сверху, задавай высоту каждой точки. Камера сама пройдёт весь маршрут за '+settings.duration+' с.':orbit?'Камера облетает объект, даже если он движется. Вся дуга займёт '+settings.duration+' с.':'Камера перемещается вместе с объектом, сохраняя ракурс и дистанцию.'}</div>
+    ${route?`
+      <div class="opMapHeader"><span>Вид сверху</span><button class="btn small" id="opMapMinus" title="Отдалить">−</button><button class="btn small" id="opMapPlus" title="Приблизить">+</button></div>
+      <canvas id="opMap" width="360" height="360" aria-label="Маршрут камеры, вид сверху"></canvas>
+      <div class="opSub">Клик — точка · перетяни — перемести</div>
+      ${select('Точка','opRouteSelect',g.selected,g.route.map((p,i)=>[i,'Точка '+(i+1)]))}
+      ${number('Высота точки, м','opRouteHeight',+g.route[g.selected][1].toFixed(2),.08,40,.1)}
+      <div class="opActions"><button class="btn small" id="opRouteDelete" ${g.route.length<=1?'disabled':''}>Удалить</button><button class="btn small ghost" id="opRouteReset">Сбросить путь</button></div>
+      ${select('Взгляд','opGuideTarget',g.routeTarget,[['','По направлению пути'],...targets])}
+    `:`
+      ${select('Объект','opGuideTarget',g.target,[['','Выбери объект'],...targets])}
+      ${select(orbit?'Старт':'Расположение','opGuideAngle',g.angle,[[0,'Спереди'],[90,'Справа'],[180,'Сзади'],[-90,'Слева'],[45,'Спереди справа'],[-45,'Спереди слева']])}
+      ${number('Дистанция, м','opGuideRadius',+g.radius.toFixed(2),.8,50,.1)}
+      ${number('Высота от объекта, м','opGuideHeight',+g.height.toFixed(2),.08,40,.1)}
+      ${orbit?select('Угол облёта','opGuideDegrees',g.degrees,[[45,'45°'],[90,'90°'],[180,'180°'],[270,'270°'],[360,'360°']])+select('Направление','opGuideDirection',g.direction,[[1,'По часовой'],[-1,'Против часовой']]):''}
+    `}
+    ${(!route||g.routeTarget)?select('Точка взгляда','opGuidePoint',g.point,[['face','Лицо / верх'],['center','Центр'],['feet','Ноги / низ']]):''}
+    ${select('Объектив','opGuideFocal',g.focal,[...new Set([...lenses,g.focal])].sort((a,b)=>a-b).map(f=>[f,f+' мм']))}
+    ${op.mode!=='follow'?select('Темп','opGuideEase',g.ease,[['flow','Равномерно'],['smooth','Разгон / торможение']]):''}
+    <div class="opActions"><button class="btn primary" id="opGenerate">${orbit?'Создать облёт':route?'Создать маршрут':'Создать сопровождение'}</button></div>
+    <div class="opSub">Движение объектов и исходный дубль сохраняются. Результат можно редактировать.</div>`;
+}
+function opDrawMap() {
+  const map=$('#opMap');if(!map?.getContext)return;
+  const ctx=map.getContext('2d');if(!ctx)return;
+  const g=op.guide,w=map.width,h=map.height,r=g.mapRadius;
+  const toScreen=p=>[(p[0]-g.mapCenter[0]+r)/(2*r)*w,(p[2]-g.mapCenter[1]+r)/(2*r)*h];
+  ctx.fillStyle='#171a20';ctx.fillRect(0,0,w,h);ctx.lineWidth=1;
+  const step=r<=6?1:r<=18?3:6;
+  ctx.strokeStyle='#2d313a';ctx.beginPath();
+  for(let x=Math.ceil((g.mapCenter[0]-r)/step)*step;x<=g.mapCenter[0]+r;x+=step){const q=toScreen([x,0,0])[0];ctx.moveTo(q,0);ctx.lineTo(q,h);}
+  for(let z=Math.ceil((g.mapCenter[1]-r)/step)*step;z<=g.mapCenter[1]+r;z+=step){const q=toScreen([0,0,z])[1];ctx.moveTo(0,q);ctx.lineTo(w,q);}
+  ctx.stroke();
+  ctx.font='12px system-ui';ctx.textAlign='left';
+  for(const o of objects.values()){
+    const p=o.root.getWorldPosition(new THREE.Vector3()).toArray(), [x,y]=toScreen(p);
+    ctx.fillStyle=o.color||'#aab1be';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#aab1be';ctx.fillText(o.name.slice(0,20),x+8,y-6);
+  }
+  const curve=opGuideCurve(g.route);
+  if(curve){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<=100;i++){const [x,y]=toScreen(curve.getPoint(i/100).toArray());if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
+  for(let i=0;i<g.route.length;i++){
+    const [x,y]=toScreen(g.route[i]);ctx.fillStyle=i===g.selected?'#f2c14e':'#d7c78b';ctx.beginPath();ctx.arc(x,y,i===g.selected?9:7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#171a20';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  }
+  ctx.fillStyle='#8c94a3';ctx.fillText('+'+'Z ↓  ·  '+(2*r).toFixed(0)+' м',8,16);
+  return toScreen;
+}
+function opGuideBind() {
+  const g=op.guide,route=op.mode==='route';
+  const bind=(id,fn)=>{const el=$('#'+id);if(el)el.onchange=e=>{fn(e.target.value);opGuidePreview();e.target.blur();};};
+  bind('opGuideTarget',v=>{if(route)g.routeTarget=v;else g.target=v;opRenderPanel();});
+  if(!route){
+    bind('opGuideAngle',v=>g.angle=+v);
+    bind('opGuideRadius',v=>g.radius=opGuideNum(v,.8,50,g.radius));
+    bind('opGuideHeight',v=>g.height=opGuideNum(v,.08,40,g.height));
+    bind('opGuideDegrees',v=>g.degrees=+v);bind('opGuideDirection',v=>g.direction=+v);
+  }
+  bind('opGuidePoint',v=>g.point=v);bind('opGuideFocal',v=>g.focal=+v);bind('opGuideEase',v=>g.ease=v);
+  $('#opGenerate').onclick=opGuideGenerate;
+  if(!route)return;
+  const refresh=()=>{opGuidePreview();opRenderPanel();};
+  bind('opRouteSelect',v=>{g.selected=+v;opRenderPanel();});
+  bind('opRouteHeight',v=>{g.route[g.selected][1]=opGuideNum(v,.08,40,g.route[g.selected][1]);opDrawMap();});
+  $('#opRouteDelete').onclick=()=>{if(g.route.length<=1)return;g.route.splice(g.selected,1);g.selected=Math.min(g.selected,g.route.length-1);refresh();};
+  $('#opRouteReset').onclick=()=>{g.route=[op.manualPose.pos.slice()];g.selected=0;refresh();};
+  $('#opMapMinus').onclick=()=>{g.mapRadius=Math.min(60,g.mapRadius*1.5);opDrawMap();};
+  $('#opMapPlus').onclick=()=>{g.mapRadius=Math.max(2,g.mapRadius/1.5);opDrawMap();};
+  const map=$('#opMap');if(!map?.getContext)return;
+  opDrawMap();
+  let active=null;
+  const xy=e=>{const b=map.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height];};
+  const world=(x,y)=>[g.mapCenter[0]+(x*2-1)*g.mapRadius,g.route[g.selected][1],g.mapCenter[1]+(y*2-1)*g.mapRadius];
+  map.onpointerdown=e=>{
+    if(e.button!==0)return;e.preventDefault();
+    const [x,y]=xy(e),b=map.getBoundingClientRect();
+    let index=-1,best=14;
+    g.route.forEach((p,i)=>{const dx=(p[0]-g.mapCenter[0]+g.mapRadius)/(2*g.mapRadius)-x,dy=(p[2]-g.mapCenter[1]+g.mapRadius)/(2*g.mapRadius)-y;const d=Math.hypot(dx*b.width,dy*b.height);if(d<best){best=d;index=i;}});
+    if(index<0){if(g.route.length>=40){toast('Максимум 40 точек маршрута');return;}g.route.push(world(x,y));index=g.route.length-1;}
+    g.selected=index;active=e.pointerId;map.setPointerCapture(active);opDrawMap();
+  };
+  map.onpointermove=e=>{if(active!==e.pointerId)return;const [x,y]=xy(e),p=world(Math.max(0,Math.min(1,x)),Math.max(0,Math.min(1,y)));g.route[g.selected]=p;opDrawMap();};
+  const end=e=>{if(active!==e.pointerId)return;active=null;try{map.releasePointerCapture(e.pointerId);}catch(_){}refresh();};
+  map.onpointerup=end;map.onpointercancel=end;
+}
+
 function opRenderPanel() {
   if (op.phase === 'closed') return;
-  const stage = op.phase === 'stage', rec = op.phase === 'record';
+  const stage = op.phase === 'stage', rec = op.phase === 'record', guided=stage && op.mode!=='manual';
   const takes = cam.takes || [];
   if(!takes.some(t=>t.id===op.selectedTake))op.selectedTake='';
   const options = takes.map(t => '<option value="' + esc(t.id) + '"' + (t.id === op.selectedTake ? ' selected' : '') + '>' + esc(t.name) + (t.end !== undefined ? ' · ' + t.end.toFixed(1) + ' с' : '') + '</option>').join('');
@@ -1560,15 +1762,16 @@ function opRenderPanel() {
   const lenses = [...new Set([14,18,24,35,50,85,135,Math.round(cam.focal)])].sort((a,b)=>a-b);
   opPanel.innerHTML = `
     <div class="opHead"><div><b>Оператор</b><div class="opSub">${stage ? 'Подготовь стартовый кадр' : rec ? (op.paused ? 'Запись на паузе' : 'Запись движения камеры') : 'Просмотр и выбор дубля'}</div></div><button class="btn small ghost" id="opClose" aria-label="Закрыть режим">×</button></div>
-    ${stage || rec ? `
+    ${stage ? `<label class="opField">Режим<select id="opMode">${Object.entries(opModeLabels).map(([v,n])=>'<option value="'+v+'" '+(v===op.mode?'selected':'')+'>'+n+'</option>').join('')}</select></label>` : ''}
+    ${guided ? opGuideUI(lenses) : stage || rec ? `
     <div class="opClock"><span id="opTime">${time.toFixed(2)} / ${settings.duration.toFixed(2)} с</span><span class="opState ${rec && !op.paused ? 'live' : ''}">${rec ? (op.paused ? 'ПАУЗА' : '● REC') : 'ГОТОВ'}</span></div>
     <div class="opProgress"><i id="opProgress" style="width:${time/settings.duration*100}%"></i></div>
-    <label class="opField">Время сцены<select id="opRate" ${rec?'disabled':''}>${[.25,.5,1].map(r=>'<option value="'+r+'" '+(r===op.rate?'selected':'')+'>'+r+'×</option>').join('')}</select></label>
+    <label class="opField">Время сцены<select id="opRate" ${rec?'disabled':''}>${[.125,.25,.5,1].map(r=>'<option value="'+r+'" '+(r===op.rate?'selected':'')+'>'+r+'×</option>').join('')}</select></label>
     <label class="opField">Скорость полёта <output id="opSpeedOut">${op.speed.toFixed(1)} м/с</output><input id="opSpeed" aria-label="Скорость полёта" type="range" min="0.5" max="15" step="0.5" value="${op.speed}"></label>
     <label class="opField">Плавность<select id="opSmooth"><option value="0.075" ${op.smooth===.075?'selected':''}>Быстрая</option><option value="0.18" ${op.smooth===.18?'selected':''}>Плавная</option><option value="0.32" ${op.smooth===.32?'selected':''}>Очень плавная</option></select></label>
     <label class="opField">Объектив<select id="opFocal">${lenses.map(f=>'<option value="'+f+'" '+(f===Math.round(cam.focal)?'selected':'')+'>'+f+' мм</option>').join('')}</select></label>
     <label class="opField">Взгляд<select id="opTarget">${targetOptions}</select></label>
-    <div class="opControls"><b>W A S D</b> — движение · <b>Q E</b> — вниз / вверх<br><b>Мышь + ЛКМ</b> — взгляд · <b>Shift</b> — быстрее<br><b>Alt</b> — точнее · <b>Пробел</b> — ${stage?'запись':'пауза / продолжить'}</div>
+    <div class="opControls"><b>W A S D</b> — движение · <b>Q E</b> — вниз / вверх<br><b>Мышь + ЛКМ</b> — взгляд · <b>Shift</b> — быстрее<br><b>Alt</b> — в 5 раз медленнее · <b>Пробел</b> — ${stage?'запись':'пауза / продолжить'}</div>
     <div class="opActions">${stage ? (takes.length ? '<button class="btn" id="opSaved">Дубли ('+takes.length+')</button>' : '')+'<button class="btn primary" id="opRec">● Записать дубль</button>' : '<button class="btn" id="opPause">'+(op.paused?'Продолжить':'Пауза')+'</button><button class="btn rec" id="opStop">■ Сохранить дубль</button>'}</div>
     ` : `
     <label class="opField">Сохранённые дубли<select id="opTake" ${takes.length?'':'disabled'}><option value="">Выбрать дубль</option>${options}</select></label>
@@ -1577,6 +1780,8 @@ function opRenderPanel() {
     <div class="opActions"><button class="btn ghost" id="opEdit">Редактировать</button><button class="btn" id="opExport">Экспорт видео</button></div>
     `}`;
   $('#opClose').onclick = () => operatorManual() ? opCancel() : opClose();
+  if(stage)$('#opMode').onchange=e=>{opGuideSwitch(e.target.value);};
+  if(guided){opGuideBind();return;}
   if (stage || rec) {
     $('#opRate').onchange = e => { op.rate = +e.target.value; e.target.blur(); };
     $('#opSpeed').oninput = e => { op.speed = +e.target.value; $('#opSpeedOut').textContent = op.speed.toFixed(1) + ' м/с'; };
@@ -1605,11 +1810,12 @@ function opStage() {
   op.base = opSnapshot();
   op.target = cam.lookAt && objects.has(cam.lookAt) ? cam.lookAt : null;
   setViewMode('shot');
+  op.mode='manual';op.guide=null;op.manualPose=camPose();
   opSyncAngles(); opClearInput(); op.paused=false; opApplyPhase('stage'); syncUiButtons();
   $('#operatorBtn').blur();
 }
 function opStart() {
-  if (op.phase !== 'stage') return;
+  if (op.phase !== 'stage' || op.mode!=='manual') return;
   opClearInput(); time = 0; applyObjectTime(0);
   op.samples = [{ t:0, ...camPose() }]; op.lastPose = op.samples[0];
   op.nextFrame = 1; op.paused = false; op.uiTick = 0;
@@ -1705,7 +1911,7 @@ function opSimplify(samples) {
   return [...keep].sort((a,b)=>a-b).map(i=>copyData(samples[i]));
 }
 function opUpdate(dt) {
-  if(op.phase==='stage'){opMotion(dt);return;}
+  if(op.phase==='stage'){if(op.mode==='manual')opMotion(dt);return;}
   if(op.phase!=='record'||op.paused)return;
   // Record in scene time, not wall time, so slower rehearsal plays at normal speed.
   const prevTime=time, usedDt=Math.min(dt,(settings.duration-time)/op.rate);
@@ -1730,12 +1936,16 @@ function opFinish(full) {
   const end=time, last={t:end,...opPoseAfter(op.lastPose)};
   if(Math.abs(op.samples[op.samples.length-1].t-end)<1e-6)op.samples[op.samples.length-1]=last;else op.samples.push(last);
   const keys=opSimplify(op.samples);
+  opSaveTake(keys,end,'Дубль');
+  toast(full?'Дубль сохранён':'Дубль сохранён. После остановки камера остаётся в последней точке.');
+}
+function opSaveTake(keys,end,label) {
   cam.takes=Array.isArray(cam.takes)?cam.takes:[];
   if(!cam.takes.length)cam.takes.push({id:'original',name:'Исходная камера',...copyData(op.base)});
   const number=cam.takes.filter(t=>/^take-/.test(t.id)).length+1;
-  const take={id:'take-'+Date.now()+'-'+number,name:'Дубль '+number,end,keys,interp:'linear',lookAt:null,trackPt:'center',pos:keys[0].pos,rot:keys[0].rot,focal:keys[0].focal};
+  const take={id:'take-'+Date.now()+'-'+number,name:label+' '+number,end,keys,interp:'linear',lookAt:null,trackPt:'center',pos:keys[0].pos,rot:keys[0].rot,focal:keys[0].focal};
   cam.takes.push(take); opApplyPhase('review'); opSelectTake(take.id);
-  toast(full?'Дубль сохранён':'Дубль сохранён. После остановки камера остаётся в последней точке.');
+  return take;
 }
 function opSelectTake(id) {
   const t=(cam.takes||[]).find(x=>x.id===id); if(!t)return;
@@ -1760,15 +1970,15 @@ function opKeyboardDown(e) {
   if(e.code==='Escape'){e.preventDefault();opCancel();return true;}
   if(editingText(e.target))return true;
   if(e.ctrlKey||e.metaKey)return true;
-  if(e.code==='Space'){e.preventDefault();if(!e.repeat){op.phase==='stage'?opStart():opTogglePause();}return true;}
-  if(opKeys.has(e.code)){e.preventDefault();if(!op.paused)op.keys.add(e.code);return true;}
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat){op.phase==='stage'?(op.mode==='manual'?opStart():opGuideGenerate()):opTogglePause();}return true;}
+  if(opKeys.has(e.code)){e.preventDefault();if(!op.paused&&op.mode==='manual')op.keys.add(e.code);return true;}
   return true;
 }
 $('#operatorBtn').onclick = () => {
   if(op.phase==='closed')opStage();else if(operatorManual())opCancel();else opClose();
 };
 opCanvas.addEventListener('pointerdown', e=>{
-  if(!operatorManual()||op.paused||op.target||e.button!==0)return;
+  if(!operatorManual()||op.mode!=='manual'||op.paused||op.target||e.button!==0)return;
   op.drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{opCanvas.setPointerCapture(e.pointerId);}catch(_){}
 });
 opCanvas.addEventListener('pointermove', e=>{
