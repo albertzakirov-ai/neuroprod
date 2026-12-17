@@ -197,6 +197,15 @@ details.cheat summary{cursor:pointer;color:var(--text);font-weight:500}
 details.cheat .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:8px}
 details.cheat h4{margin:6px 0 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 details.cheat p{margin:0;line-height:1.55}
+
+/* Operator mode is separate from traditional keyframe editing. */
+#left{grid-column:1}#viewport{grid-column:2}#right{grid-column:3}#operatorPanel{position:relative;grid-column:3;grid-row:2;z-index:10;min-height:0;overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:13px}
+#operatorPanel[hidden]{display:none}
+.opHead,.opClock,.opActions{display:flex;align-items:center;justify-content:space-between;gap:8px}.opHead b{font-size:15px}.opSub{font-size:11px;color:var(--muted);line-height:1.45;margin:4px 0}.opClock{font:12px 'JetBrains Mono',monospace;margin-top:12px}.opState{font:600 10px Inter,sans-serif;color:var(--accent);letter-spacing:.07em}.opState.live{color:#ff6969}
+.opProgress{height:3px;border-radius:5px;background:#353942;overflow:hidden;margin:6px 0 12px}.opProgress i{height:100%;display:block;background:var(--accent)}
+.opField{font-size:12px;color:#b9bdc6;display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:8px 0}.opField select{max-width:146px;flex:0 1 auto}.opField output{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text)}.opField input{flex-basis:100%}
+.opControls{font-size:11px;line-height:1.75;color:#9da1aa;padding:8px 0;border-top:1px solid var(--line);margin-top:8px}.opControls b{color:#dfe1e5}.opActions{justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.opActions .primary{flex:1}
+.operator-active #left,.operator-active #right,.operator-active #bottom{opacity:.55}.operator-active #top [inert]{opacity:.45}.operator-active #viewport canvas{cursor:crosshair}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/"}}
@@ -238,6 +247,7 @@ details.cheat p{margin:0;line-height:1.55}
       <button data-view="editor" title="Свободный вид (C)">Редактор</button>
       <button data-view="shot" title="Вид из камеры кадра (C)">Камера</button>
     </div>
+    <button class="btn" id="operatorBtn" title="Свободно снять движение камеры поверх анимированной сцены">◎ Оператор</button>
     <label class="trk" title="Автотрекинг: камера кадра всё время держит выбранный объект в центре"><span>Автотрекинг</span><select id="trackSel"></select><select id="trackPt" title="Какую точку объекта держать в центре кадра"><option value="center">центр</option><option value="face">лицо</option><option value="feet">ноги</option></select></label>
     <select id="aspectSel" title="Формат кадра">
       <option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="4:5">4:5</option><option value="2.39:1">2.39:1</option>
@@ -276,6 +286,7 @@ details.cheat p{margin:0;line-height:1.55}
   </div>
 
   <div id="right"></div>
+  <aside id="operatorPanel" hidden aria-label="Запись операторского дубля"></aside>
 
   <div id="bottom">
     <div class="tlbar">
@@ -330,7 +341,7 @@ const ICONS = {
 const settings = { bg:'#c7cbd2', floor:'#8f949c', grid:true, gridInShot:false, thirds:true, sunAz:35, sunEl:52, aspect:'16:9', duration:5, fps:24, bgImg:null, floorVis:true };
 const images = {}; const texCache = new Map();
 const ui = { autokey:true, loop:true, recCount:1, recRes:720, lastPrompt:'', pmode:'new' };
-const cam = { keys:[], interp:'smooth', lookAt:null, focal:35, trackPt:'center' };
+const cam = { keys:[], interp:'smooth', lookAt:null, focal:35, trackPt:'center', takes:[] };
 const objects = new Map();
 let idSeq = 1, selected = null, selKey = null, time = 0, playing = false, viewMode = 'editor', recording = false;
 
@@ -597,12 +608,15 @@ function aimCam() {
   shotCam.lookAt(trackPoint(cam.lookAt));
 }
 let gizmoDragging = false, shotOrbiting = false;
-function applyTime(t) {
+function applyObjectTime(t) {
   for (const o of objects.values()) {
     if (!o.keys.length) continue;
     if (gizmoDragging && transform.object === o.root) continue;
     setObjPose(o, evalTrack(o.keys, t, o.interp, ['pos', 'rot', 'scl']));
   }
+}
+function applyTime(t) {
+  applyObjectTime(t);
   if (cam.keys.length && !shotOrbiting && !(gizmoDragging && transform.object === shotCam)) setCamPose(evalTrack(cam.keys, t, cam.interp, ['pos', 'rot', 'focal']));
   aimCam();
 }
@@ -755,7 +769,7 @@ function serialize(withImages) {
     if (o.type === 'image') Object.assign(d, { img:o.img, imgAspect:o.imgAspect, billboard:o.billboard });
     return d;
   });
-  const out = { v:1, app:'previz-lite', settings, idSeq, cam:{ keys:cam.keys, interp:cam.interp, lookAt:cam.lookAt, trackPt:cam.trackPt, ...camPose() }, objects:objs };
+  const out = { v:1, app:'previz-lite', settings, idSeq, cam:{ keys:cam.keys, interp:cam.interp, lookAt:cam.lookAt, trackPt:cam.trackPt, takes:cam.takes, ...camPose() }, objects:objs };
   if (withImages) {
     const used = new Set(objs.filter(o => o.img).map(o => o.img)); if (settings.bgImg) used.add(settings.bgImg);
     out.images = {}; for (const k of used) if (images[k]) out.images[k] = images[k];
@@ -772,6 +786,9 @@ function load(json) {
   for (const o of [...objects.values()]) disposeObject(o);
   Object.assign(settings, { bgImg:null, floorVis:true }, d.settings || {});
   idSeq = d.idSeq || 1;
+  cam.takes = Array.isArray(d.cam.takes) ? d.cam.takes : [];
+  if (op.phase !== 'closed') opClose();
+  op.selectedTake = '';
   cam.keys = d.cam.keys || []; cam.interp = d.cam.interp || 'smooth'; cam.lookAt = d.cam.lookAt || null; cam.trackPt = d.cam.trackPt || 'center';
   setShotAspect(ASPECTS[settings.aspect] || 16/9);
   setCamPose({ pos:d.cam.pos || [0,1.6,6], rot:d.cam.rot || [0,0,0], focal:d.cam.focal || 35 });
@@ -1326,6 +1343,7 @@ function faceBillboards(c) {
 function rnd(c) { faceBillboards(c); renderer.render(scene, c); }
 function setViewMode(m) {
   if (m === viewMode) return;
+  if (m==='editor' && op.phase==='review') opClose();
   if (viewMode === 'editor') edTarget.copy(controls.target);
   viewMode = m;
   if (m === 'shot') { controls.object = shotCam; resetShotTarget(); transform.camera = displayCam; yawGizmo.camera = displayCam; }
@@ -1361,7 +1379,7 @@ function renderView() {
     placeDiv($('#pip'), r); hideDiv($('#frame'));
   } else {
     const r = syncDisplayCam(w, h, a);
-    setVis('shotEdit'); fitBg(a, w / r.w, h / r.h); rnd(displayCam);
+    setVis(operatorManual() ? 'clean' : 'shotEdit'); fitBg(a, w / r.w, h / r.h); rnd(displayCam);
     placeDiv($('#frame'), r); hideDiv($('#pip'));
   }
   const vt = viewMode === 'editor' ? 'Редактор' : `Камера · <span>${Math.round(cam.focal)} мм</span> · ${settings.aspect}`;
@@ -1369,6 +1387,7 @@ function renderView() {
 }
 const vtag = $('#vtag');
 function updateHint() {
+  if(operatorManual()){ $('#hint').textContent='Операторский режим · WASD / Q E · ЛКМ + мышь · Shift / Alt · Esc — отменить'; return; }
   $('#hint').innerHTML = viewMode === 'editor'
     ? 'ЛКМ — выбрать / вращать вид · ПКМ — сдвиг · колесо — зум · <span class="kbd">W</span><span class="kbd">E</span><span class="kbd">R</span> — двигать/вращать/масштаб · <span class="kbd">K</span> — ключ · <span class="kbd">Пробел</span> — плей · <span class="kbd">C</span> — вид из камеры'
     : 'Вид из камеры: мышь — вращать вокруг цели · колесо — наезд · <span class="kbd">↑↓←→</span> — ехать · <span class="kbd">PgUp</span><span class="kbd">PgDn</span> — выше/ниже · <span class="kbd">Shift</span> — быстрее · <span class="kbd">C</span> — редактор';
@@ -1387,7 +1406,7 @@ const ray = new THREE.Raycaster();
 let downPos = null, downOnGizmo = false;
 renderer.domElement.addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY]; downOnGizmo = transform.axis !== null || transform.dragging || yawGizmo.axis !== null || yawGizmo.dragging; });
 renderer.domElement.addEventListener('pointerup', e => {
-  if (!downPos || recording) return;
+  if (!downPos || recording || operatorManual()) { downPos=null; return; }
   const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]);
   downPos = null;
   if (moved > 4 || downOnGizmo || e.button !== 0) return;
@@ -1445,6 +1464,7 @@ function flyStep(dt) {
 window.addEventListener('keydown', e => {
   shiftDown = e.shiftKey;
   if (recording || $('#modal').classList.contains('show')) { if (e.code === 'Escape' && !recording) hideModal(); return; }
+  if (opKeyboardDown(e)) return;
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.target.isContentEditable || tag === 'input' || tag === 'select' || tag === 'textarea') { if (e.code === 'Enter') e.target.blur(); return; }
   const mod = e.ctrlKey || e.metaKey;
@@ -1480,21 +1500,263 @@ function editingText(target) {
   return target?.isContentEditable || ['input','textarea','select'].includes(tag);
 }
 document.addEventListener('copy', e => {
-  if (editingText(e.target) || recording || $('#modal').classList.contains('show') || window.getSelection()?.toString()) return;
+  if (operatorManual() || editingText(e.target) || recording || $('#modal').classList.contains('show') || window.getSelection()?.toString()) return;
   if (copySelectedObject()) {
     e.clipboardData?.setData('text/plain', 'Превиз: ' + objectClipboard.data.name);
     e.preventDefault(); renderProps();
   }
 });
 document.addEventListener('paste', e => {
-  if (editingText(e.target) || recording || $('#modal').classList.contains('show') || !objectClipboard) return;
+  if (operatorManual() || editingText(e.target) || recording || $('#modal').classList.contains('show') || !objectClipboard) return;
   e.preventDefault(); pasteCopiedObject();
 });
 window.addEventListener('keyup', e => {
   shiftDown = e.shiftKey;
+  op.keys.delete(e.code);
   if (held.delete(e.code) && !held.size && flyMoved) { flyMoved = false; afterCamEdit(); }
 });
 window.addEventListener('blur', () => { if (held.size && flyMoved) { held.clear(); flyMoved = false; afterCamEdit(); } held.clear(); });
+
+// ---------- operator mode: record the camera independently of animated objects
+const op = { phase:'closed', keys:new Set(), velocity:new THREE.Vector3(), drag:null,
+  speed:3, sensitivity:1, smooth:0.14, rate:1, target:null, yaw:0, pitch:0, roll:0,
+  samples:[], lastPose:null, nextFrame:1, paused:false, base:null, originalTime:0, originalView:'editor', selectedTake:'', uiTick:0 };
+const opPanel = $('#operatorPanel');
+const opCanvas = renderer.domElement;
+const operatorManual = () => op.phase === 'stage' || op.phase === 'record';
+const copyData = data => JSON.parse(JSON.stringify(data));
+const opKeys = new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','ShiftLeft','ShiftRight','AltLeft','AltRight']);
+function opSnapshot() {
+  const pose = camPose();
+  return { ...pose, keys:copyData(cam.keys), interp:cam.interp, lookAt:cam.lookAt, trackPt:cam.trackPt };
+}
+function opSyncAngles() {
+  op.yaw = shotCam.rotation.y; op.pitch = shotCam.rotation.x; op.roll = shotCam.rotation.z;
+}
+function opClearInput() {
+  op.keys.clear(); op.velocity.set(0,0,0);
+  if (op.drag !== null) { try { opCanvas.releasePointerCapture(op.drag.id); } catch (_) {} }
+  op.drag = null;
+}
+function opApplyPhase(phase) {
+  op.phase = phase;
+  const manual = operatorManual();
+  $('#app').classList.toggle('operator-active', manual);
+  for (const id of ['left','right','bottom']) $('#' + id).inert = manual;
+  for (const el of $('#top').children) if (el.id !== 'operatorBtn') el.inert = manual;
+  controls.enabled = !manual; transform.enabled = !manual; yawGizmo.enabled = !manual;
+  $('#operatorBtn').classList.toggle('on', phase !== 'closed');
+  if (phase === 'closed') opPanel.hidden = true;
+  else { opPanel.hidden = false; opRenderPanel(); }
+  updateHint();
+}
+function opRenderPanel() {
+  if (op.phase === 'closed') return;
+  const stage = op.phase === 'stage', rec = op.phase === 'record';
+  const takes = cam.takes || [];
+  if(!takes.some(t=>t.id===op.selectedTake))op.selectedTake='';
+  const options = takes.map(t => '<option value="' + esc(t.id) + '"' + (t.id === op.selectedTake ? ' selected' : '') + '>' + esc(t.name) + (t.end !== undefined ? ' · ' + t.end.toFixed(1) + ' с' : '') + '</option>').join('');
+  const targetOptions = '<option value="">Свободный взгляд</option>' + [...objects.values()].map(o => '<option value="' + esc(o.id) + '"' + (o.id === op.target ? ' selected' : '') + '>Следить: ' + esc(o.name) + '</option>').join('');
+  const lenses = [...new Set([14,18,24,35,50,85,135,Math.round(cam.focal)])].sort((a,b)=>a-b);
+  opPanel.innerHTML = `
+    <div class="opHead"><div><b>Оператор</b><div class="opSub">${stage ? 'Подготовь стартовый кадр' : rec ? (op.paused ? 'Запись на паузе' : 'Запись движения камеры') : 'Просмотр и выбор дубля'}</div></div><button class="btn small ghost" id="opClose" aria-label="Закрыть режим">×</button></div>
+    ${stage || rec ? `
+    <div class="opClock"><span id="opTime">${time.toFixed(2)} / ${settings.duration.toFixed(2)} с</span><span class="opState ${rec && !op.paused ? 'live' : ''}">${rec ? (op.paused ? 'ПАУЗА' : '● REC') : 'ГОТОВ'}</span></div>
+    <div class="opProgress"><i id="opProgress" style="width:${time/settings.duration*100}%"></i></div>
+    <label class="opField">Время сцены<select id="opRate" ${rec?'disabled':''}>${[.25,.5,1].map(r=>'<option value="'+r+'" '+(r===op.rate?'selected':'')+'>'+r+'×</option>').join('')}</select></label>
+    <label class="opField">Скорость полёта <output id="opSpeedOut">${op.speed.toFixed(1)} м/с</output><input id="opSpeed" aria-label="Скорость полёта" type="range" min="0.5" max="15" step="0.5" value="${op.speed}"></label>
+    <label class="opField">Плавность<select id="opSmooth"><option value="0.035" ${op.smooth===.035?'selected':''}>Быстрая</option><option value="0.14" ${op.smooth===.14?'selected':''}>Плавная</option><option value="0.32" ${op.smooth===.32?'selected':''}>Очень плавная</option></select></label>
+    <label class="opField">Объектив<select id="opFocal">${lenses.map(f=>'<option value="'+f+'" '+(f===Math.round(cam.focal)?'selected':'')+'>'+f+' мм</option>').join('')}</select></label>
+    <label class="opField">Взгляд<select id="opTarget">${targetOptions}</select></label>
+    <div class="opControls"><b>W A S D</b> — движение · <b>Q E</b> — вниз / вверх<br><b>Мышь + ЛКМ</b> — взгляд · <b>Shift</b> — быстрее<br><b>Alt</b> — точнее · <b>Пробел</b> — ${stage?'запись':'пауза / продолжить'}</div>
+    <div class="opActions">${stage ? (takes.length ? '<button class="btn" id="opSaved">Дубли ('+takes.length+')</button>' : '')+'<button class="btn primary" id="opRec">● Записать дубль</button>' : '<button class="btn" id="opPause">'+(op.paused?'Продолжить':'Пауза')+'</button><button class="btn rec" id="opStop">■ Сохранить дубль</button>'}</div>
+    ` : `
+    <label class="opField">Сохранённые дубли<select id="opTake" ${takes.length?'':'disabled'}><option value="">Выбрать дубль</option>${options}</select></label>
+    <div class="opSub">Дубли сохраняются вместе со сценой. Движение объектов не меняется.</div>
+    <div class="opActions"><button class="btn" id="opPlay">${playing?'Пауза':'▶ Смотреть'}</button><button class="btn primary" id="opNew">+ Новый дубль</button></div>
+    <div class="opActions"><button class="btn ghost" id="opEdit">Редактировать</button><button class="btn" id="opExport">Экспорт видео</button></div>
+    `}`;
+  $('#opClose').onclick = () => operatorManual() ? opCancel() : opClose();
+  if (stage || rec) {
+    $('#opRate').onchange = e => { op.rate = +e.target.value; e.target.blur(); };
+    $('#opSpeed').oninput = e => { op.speed = +e.target.value; $('#opSpeedOut').textContent = op.speed.toFixed(1) + ' м/с'; };
+    $('#opSpeed').onchange = e => e.target.blur();
+    $('#opSmooth').onchange = e => { op.smooth = +e.target.value; e.target.blur(); };
+    $('#opFocal').onchange = e => { setFocal(+e.target.value); e.target.blur(); };
+    $('#opTarget').onchange = e => { opSyncAngles(); op.target = e.target.value || null; e.target.blur(); };
+    if (stage) {
+      $('#opRec').onclick = opStart;
+      if ($('#opSaved')) $('#opSaved').onclick = () => {opClearInput();opApplyPhase('review');if(op.base)setCamPose(op.base);setTime(0);resetShotTarget();};
+    }
+    else { $('#opPause').onclick = opTogglePause; $('#opStop').onclick = () => opFinish(false); }
+  } else {
+    $('#opTake').onchange = e => { if (e.target.value) opSelectTake(e.target.value); };
+    $('#opPlay').onclick = () => { if (!playing) setTime(0); togglePlay(); opRenderPanel(); };
+    $('#opNew').onclick = opStage;
+    $('#opEdit').onclick = opClose;
+    $('#opExport').onclick = () => { opClose(); recordFlow(); };
+  }
+}
+function opStage() {
+  if (recording || operatorManual()) return;
+  op.originalView = viewMode; op.originalTime = time;
+  playing = false; held.clear(); flyMoved = false; shotOrbiting = false;
+  setTime(0);
+  op.base = opSnapshot();
+  op.target = cam.lookAt && objects.has(cam.lookAt) ? cam.lookAt : null;
+  setViewMode('shot');
+  opSyncAngles(); opClearInput(); op.paused=false; opApplyPhase('stage'); syncUiButtons();
+  $('#operatorBtn').blur();
+}
+function opStart() {
+  if (op.phase !== 'stage') return;
+  opClearInput(); time = 0; applyObjectTime(0); opAim();
+  op.samples = [{ t:0, ...camPose() }]; op.lastPose = op.samples[0];
+  op.nextFrame = 1; op.paused = false; op.uiTick = 0;
+  opApplyPhase('record'); updateTimeUI(); drawTimeline();
+  document.activeElement?.blur();
+}
+function opTogglePause() {
+  if (op.phase !== 'record') return;
+  op.paused = !op.paused; opClearInput(); opRenderPanel();
+  document.activeElement?.blur();
+}
+function opAim() {
+  if (op.target && objects.has(op.target)) {
+    const target = trackPoint(op.target);
+    if (target.distanceToSquared(shotCam.position)>0.0001) shotCam.lookAt(target);
+  }
+}
+function opMotion(dt) {
+  if (op.target) opAim();
+  else {
+    const a = 1-Math.exp(-dt/Math.max(.01,op.smooth*.55));
+    shotCam.rotation.set(shotCam.rotation.x+(op.pitch-shotCam.rotation.x)*a,
+      shotCam.rotation.y+(op.yaw-shotCam.rotation.y)*a, shotCam.rotation.z+(op.roll-shotCam.rotation.z)*a,'YXZ');
+    // Keep angles numerically small, without losing an unwrapped rotation in recorded samples.
+    if (Math.abs(op.yaw)>Math.PI*4) { const turns=Math.trunc(op.yaw/(Math.PI*2)); op.yaw-=turns*Math.PI*2; shotCam.rotation.y-=turns*Math.PI*2; }
+  }
+  const k = op.keys, f = new THREE.Vector3(0,0,-1).applyQuaternion(shotCam.quaternion);
+  const r = new THREE.Vector3(1,0,0).applyQuaternion(shotCam.quaternion);
+  const dir = new THREE.Vector3();
+  if (k.has('KeyW')||k.has('ArrowUp')) dir.add(f);
+  if (k.has('KeyS')||k.has('ArrowDown')) dir.sub(f);
+  if (k.has('KeyD')||k.has('ArrowRight')) dir.add(r);
+  if (k.has('KeyA')||k.has('ArrowLeft')) dir.sub(r);
+  if (k.has('KeyE')||k.has('PageUp')) dir.y+=1;
+  if (k.has('KeyQ')||k.has('PageDown')) dir.y-=1;
+  let speed = op.speed;
+  if (k.has('ShiftLeft')||k.has('ShiftRight')) speed*=3;
+  if (k.has('AltLeft')||k.has('AltRight')) speed*=.2;
+  if (dir.lengthSq()>0) dir.normalize().multiplyScalar(speed);
+  op.velocity.lerp(dir,1-Math.exp(-dt/Math.max(.01,op.smooth)));
+  shotCam.position.addScaledVector(op.velocity,dt);
+  if(shotCam.position.y<.08){shotCam.position.y=.08;op.velocity.y=Math.max(0,op.velocity.y);}
+  opAim();
+}
+function opPoseAfter(previous) {
+  const p = camPose();
+  p.rot = p.rot.map((v,i)=>v+360*Math.round((previous.rot[i]-v)/360));
+  return p;
+}
+function opInterpolate(a,b,u,t) {
+  const mix=(x,y)=>x+(y-x)*u;
+  return {t,pos:a.pos.map((v,i)=>mix(v,b.pos[i])),rot:a.rot.map((v,i)=>mix(v,b.rot[i])),focal:mix(a.focal,b.focal)};
+}
+// Simplify a dense sampled camera path using independent position, angle and focal tolerances.
+// Retained points are interpolated linearly, preserving the recorded timing.
+function opSimplify(samples) {
+  if(samples.length<=2)return copyData(samples);
+  const keep=new Set([0,samples.length-1]), stack=[[0,samples.length-1]];
+  while(stack.length){
+    const [a,b]=stack.pop(); let worst=1, idx=-1;
+    for(let i=a+1;i<b;i++){
+      const p=samples[i], u=(p.t-samples[a].t)/Math.max(1e-8,samples[b].t-samples[a].t);
+      const q=opInterpolate(samples[a],samples[b],u,p.t);
+      const error=Math.max(Math.hypot(...p.pos.map((v,j)=>v-q.pos[j]))/.025,
+        ...p.rot.map((v,j)=>Math.abs(v-q.rot[j])/.35),Math.abs(p.focal-q.focal)/.5);
+      if(error>worst){worst=error;idx=i;}
+    }
+    if(idx>=0){keep.add(idx);stack.push([a,idx],[idx,b]);}
+  }
+  return [...keep].sort((a,b)=>a-b).map(i=>copyData(samples[i]));
+}
+function opUpdate(dt) {
+  if(op.phase==='stage'){opMotion(dt);return;}
+  if(op.phase!=='record'||op.paused)return;
+  // Record in scene time, not wall time, so slower rehearsal plays at normal speed.
+  const prevTime=time, usedDt=Math.min(dt,(settings.duration-time)/op.rate);
+  time=Math.min(settings.duration,time+usedDt*op.rate);
+  if(settings.duration-time<1e-8)time=settings.duration;
+  applyObjectTime(time); opMotion(usedDt);
+  const next=opPoseAfter(op.lastPose);
+  while(op.nextFrame/settings.fps<=time+1e-8){
+    const t=op.nextFrame/settings.fps;
+    const u=time>prevTime?Math.max(0,Math.min(1,(t-prevTime)/(time-prevTime))):1;
+    op.samples.push(opInterpolate(op.lastPose,next,u,Math.min(t,settings.duration)));op.nextFrame++;
+  }
+  op.lastPose=next;
+  op.uiTick+=dt;
+  if(op.uiTick>.045){op.uiTick=0;updateTimeUI();drawTimeline(); const el=$('#opTime');if(el)el.textContent=time.toFixed(2)+' / '+settings.duration.toFixed(2)+' с';const bar=$('#opProgress');if(bar)bar.style.width=(time/settings.duration*100)+'%';}
+  if(time>=settings.duration-1e-8)opFinish(true);
+}
+function opFinish(full) {
+  if(op.phase!=='record')return;
+  opClearInput();
+  if(time<.08){opCancel();toast('Дубль слишком короткий — попробуй ещё раз');return;}
+  const end=time, last={t:end,...opPoseAfter(op.lastPose)};
+  if(Math.abs(op.samples[op.samples.length-1].t-end)<1e-6)op.samples[op.samples.length-1]=last;else op.samples.push(last);
+  const keys=opSimplify(op.samples);
+  cam.takes=Array.isArray(cam.takes)?cam.takes:[];
+  if(!cam.takes.length)cam.takes.push({id:'original',name:'Исходная камера',...copyData(op.base)});
+  const number=cam.takes.filter(t=>/^take-/.test(t.id)).length+1;
+  const take={id:'take-'+Date.now()+'-'+number,name:'Дубль '+number,end,keys,interp:'linear',lookAt:null,trackPt:'center',pos:keys[0].pos,rot:keys[0].rot,focal:keys[0].focal};
+  cam.takes.push(take); opApplyPhase('review'); opSelectTake(take.id);
+  toast(full?'Дубль сохранён':'Дубль сохранён. После остановки камера остаётся в последней точке.');
+}
+function opSelectTake(id) {
+  const t=(cam.takes||[]).find(x=>x.id===id); if(!t)return;
+  playing=false;op.selectedTake=id;cam.keys=copyData(t.keys||[]);cam.interp=t.interp||'linear';
+  cam.lookAt=t.lookAt&&objects.has(t.lookAt)?t.lookAt:null;cam.trackPt=t.trackPt||'center';
+  setCamPose(t);setTime(0);if(viewMode==='shot')resetShotTarget();selKey=null;select('cam');commit();syncUiButtons();opRenderPanel();
+}
+function opClose() {
+  if(operatorManual()){opCancel();return;}
+  opApplyPhase('closed');opClearInput();if(viewMode==='shot')resetShotTarget();
+}
+function opCancel() {
+  if(!operatorManual())return;
+  playing=false;opClearInput();const base=op.base;
+  opApplyPhase('closed');
+  if(base)setCamPose(base);setTime(op.originalTime);
+  setViewMode(op.originalView);if(viewMode==='shot')resetShotTarget();syncUiButtons();
+  toast('Запись отменена. Исходная камера сохранена.');
+}
+function opKeyboardDown(e) {
+  if(!operatorManual())return false;
+  if(e.code==='Escape'){e.preventDefault();opCancel();return true;}
+  if(editingText(e.target))return true;
+  if(e.ctrlKey||e.metaKey)return true;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat){op.phase==='stage'?opStart():opTogglePause();}return true;}
+  if(opKeys.has(e.code)){e.preventDefault();if(!op.paused)op.keys.add(e.code);return true;}
+  return true;
+}
+$('#operatorBtn').onclick = () => {
+  if(op.phase==='closed')opStage();else if(operatorManual())opCancel();else opClose();
+};
+opCanvas.addEventListener('pointerdown', e=>{
+  if(!operatorManual()||op.paused||op.target||e.button!==0)return;
+  op.drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{opCanvas.setPointerCapture(e.pointerId);}catch(_){}
+});
+opCanvas.addEventListener('pointermove', e=>{
+  if(!operatorManual()||op.paused||!op.drag||op.drag.id!==e.pointerId)return;
+  op.yaw-=(e.clientX-op.drag.x)*.003*op.sensitivity;
+  op.pitch=Math.max(-Math.PI*.495,Math.min(Math.PI*.495,op.pitch-(e.clientY-op.drag.y)*.003*op.sensitivity));
+  op.drag.x=e.clientX;op.drag.y=e.clientY;
+});
+function opEndDrag(e){if(op.drag?.id===e.pointerId){try{opCanvas.releasePointerCapture(e.pointerId);}catch(_){}op.drag=null;}}
+opCanvas.addEventListener('pointerup',opEndDrag);opCanvas.addEventListener('pointercancel',opEndDrag);opCanvas.addEventListener('lostpointercapture',opEndDrag);
+window.addEventListener('blur',()=>{if(operatorManual()){opClearInput();if(op.phase==='record'&&!op.paused)opTogglePause();}});
 
 // ---------- toolbar wiring
 $('#prims').innerHTML = Object.entries(TYPES).map(([k, v]) => `<button class="btn prim" data-prim="${k}" title="Добавить: ${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${ICONS[k] || ICONS.cube}</svg>${v}</button>`).join('');
@@ -1588,6 +1850,7 @@ function showHelp() {
       <li><b>Болванки.</b> Добавь фигуры слева: человек, авто, кубы как стены и здания. Цвет — справа. Двигай гизмо: <span class="kbd">W</span> двигать, <span class="kbd">E</span> вращать, <span class="kbd">R</span> масштаб.</li>
     <li><b>Движение.</b> Время в 0 → поставь объект → <span class="kbd">K</span>. Сдвинь время на таймлайне → передвинь объект — при включённом Автоключе ключ ставится сам. Ромбики на дорожках перетаскиваются.</li>
     <li><b>Камера.</b> Выбери «Камера кадра»: фокусное, «Следить за» объектом, путь — теми же ключами. Удобно: вид <b>Камера</b> (<span class="kbd">C</span>) и ехать стрелками, или поставить вид в редакторе и нажать «Камера = вид редактора».</li>
+    <li><b>Оператор.</b> Нажми «Оператор»: расставь стартовый кадр мышью и WASD, выбери скорость сцены и нажми REC. Снимай поверх движения объектов. Дубли доступны для выбора и остаются в файле сцены.</li>
     <li><b>Скорость.</b> «Разгон и торможение» — мягкий старт и стоп; «Ровно, плавные стыки» — без замедлений на краях; «Линейно» — механика.</li>
     <li><b>Экспорт.</b> «Записать видео» — превиз из камеры кадра в выбранном формате. «Кадр PNG» — стартовый кадр. «Сохранить» — файл сцены, чтобы вернуться к ней.</li>
   </ol>
@@ -1788,7 +2051,7 @@ function sceneToSpec() {
 }
 const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : (isFinite(parseFloat(v)) ? parseFloat(v) : d);
 const vec3 = (v, d) => Array.isArray(v) && v.length >= 3 ? [num(v[0], d[0]), num(v[1], d[1]), num(v[2], d[2])] : d.slice();
-function applySpec(spec) {
+function applySpec(spec, preserveTakes = false) {
   if (!spec || typeof spec !== 'object') throw new Error('Пустой ответ');
   if (!Array.isArray(spec.objects)) throw new Error('В ответе нет списка objects');
   const dur = Math.max(0.5, Math.min(120, num(spec.duration, settings.duration)));
@@ -1844,7 +2107,7 @@ function applySpec(spec) {
   ckeys = ckeys.filter((k, i) => i === 0 || Math.abs(k.t - ckeys[i - 1].t) >= half);
   for (let i = 1; i < ckeys.length; i++) ckeys[i].rot = ckeys[i].rot.map((v, c) => v + 360 * Math.round((ckeys[i - 1].rot[c] - v) / 360));
   const cbase = ckeys[0] || { t:0, ...camPose() };
-  const camData = { keys:ckeys.length > 1 ? ckeys : [], interp:INTERP[sc.interp] ? sc.interp : 'smooth', lookAt, pos:cbase.pos, rot:cbase.rot, focal:cbase.focal };
+  const camData = { takes:preserveTakes ? copyData(cam.takes || []) : [], keys:ckeys.length > 1 ? ckeys : [], interp:INTERP[sc.interp] ? sc.interp : 'smooth', lookAt, pos:cbase.pos, rot:cbase.rot, focal:cbase.focal };
   time = 0; playing = false;
   const env=spec.environment||{};const nextSettings={...settings,duration:dur,aspect};
   for(const k of ['bg','floor']) if(/^#[0-9a-f]{6}$/i.test(env[k]||''))nextSettings[k]=env[k];
@@ -1935,7 +2198,7 @@ async function runPrompt() {
   if (dict && dict.active()) { try { await dict.stop(); } catch (e) {} }
   const direct = tryParseJSON(ta.value);
   if (direct) {
-    try { applySpec(direct); hideModal(); toast(direct.note ? String(direct.note).slice(0, 140) : 'Сцена применена'); playing = true; syncUiButtons(); }
+    try { applySpec(direct, ui.pmode === 'edit'); hideModal(); toast(direct.note ? String(direct.note).slice(0, 140) : 'Сцена применена'); playing = true; syncUiButtons(); }
     catch (e) { setPStatus('JSON не подошёл: ' + esc(e.message || 'ошибка формата')); }
     return;
   }
@@ -1950,7 +2213,7 @@ async function runPrompt() {
     + '\n\nЗАПРОС РЕЖИССЁРА:\n' + text;
   try {
     const spec = await sampleFn.json(input, { signal:pctl.signal, cache:false });
-    applySpec(spec);
+    applySpec(spec, ui.pmode === 'edit');
     hideModal();
     toast(spec.note ? String(spec.note).slice(0, 140) : 'Сцена собрана');
     playing = true; syncUiButtons();
@@ -2043,10 +2306,11 @@ function directText(raw, mode) {
   const dm = text.match(new RegExp('(?:ролик|шот|видео|сцена|длительност[а-яa-z0-9_]*|длится|хронометраж|всего|продолжительност[а-яa-z0-9_]*)[^.\\d]{0,24}?' + NUM + '\\s*' + SEC));
   if (dm) { D = +dm[1]; text = text.replace(dm[0], ' '); }
   if (mode === 'new') {
+    if (op.phase !== 'closed') opClose();
     transform.detach(); yawGizmo.detach();
     for (const o of objects.values()) { o.parentId = null; scene.attach(o.root); }
   for (const o of [...objects.values()]) disposeObject(o);
-    cam.keys = []; cam.lookAt = null; setFocal(35);
+    cam.keys = []; cam.takes = []; cam.lookAt = null; setFocal(35);
     shotCam.position.set(0, 1.6, 7); shotCam.rotation.set(-4 * D2R, 0, 0, 'YXZ');
     selected = null;
   }
@@ -2427,7 +2691,7 @@ function runDirect() {
   const raw = ta.value.trim();
   if (!raw) { setPStatus('Опиши шот — или вставь JSON.'); return; }
   const direct = tryParseJSON(ta.value);
-  if (direct) { try { applySpec(direct); hideModal(); toast(direct.note ? String(direct.note).slice(0, 140) : 'Сцена применена'); playing = true; syncUiButtons(); } catch (e) { setPStatus('JSON не подошёл: ' + esc(e.message || 'ошибка формата')); } return; }
+  if (direct) { try { applySpec(direct, ui.pmode === 'edit'); hideModal(); toast(direct.note ? String(direct.note).slice(0, 140) : 'Сцена применена'); playing = true; syncUiButtons(); } catch (e) { setPStatus('JSON не подошёл: ' + esc(e.message || 'ошибка формата')); } return; }
   let res;
   try { res = directText(raw, ui.pmode); }
   catch (e) { console.error(e); setPStatus('Не получилось разобрать — попробуй проще, по одному действию в предложении.'); return; }
@@ -2501,7 +2765,7 @@ function buildDemo() {
   createObject({ type:'cylinder', name:'Колонна 1', color:'#ececec', pos:[3, 0, -4.5], scl:[.6, 3.6, .6] });
   createObject({ type:'cylinder', name:'Колонна 2', color:'#ececec', pos:[3, 0, -1], scl:[.6, 3.6, .6] });
   createObject({ type:'sphere', name:'Шар', color:'#f2c14e', pos:[2.2, 0, 1.6], scl:[.8, .8, .8] });
-  cam.interp = 'smooth'; cam.lookAt = human.id;
+  cam.interp = 'smooth'; cam.lookAt = human.id; cam.takes = [];
   setFocal(35);
   shotCam.position.set(-3.5, 1.3, 5.5); aimCam();
   cam.keys = [];
@@ -2525,9 +2789,10 @@ function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.1);
   if (recording) return;
+  if (operatorManual()) { opUpdate(dt); renderView(); return; }
   if (playing) {
     time += dt;
-    if (time >= settings.duration) { if (ui.loop) time %= settings.duration; else { time = settings.duration; playing = false; syncUiButtons(); } }
+    if (time >= settings.duration) { if (ui.loop && op.phase !== 'review') time %= settings.duration; else { time = settings.duration; playing = false; syncUiButtons(); if(op.phase==='review')opRenderPanel(); } }
     applyTime(time); updateTimeUI(); drawTimeline(); refreshProps();
   } else if (cam.lookAt && !shotOrbiting) aimCam();
   flyStep(dt);
