@@ -57,3 +57,29 @@ assert.equal(cam.takes.length,3);assert(Math.abs(cam.takes[2].end-.4)<1e-8);asse
 const saved=JSON.stringify(cam.keys), pose=api.pose();api.opStage();api.op.keys.add('KeyS');api.opUpdate(.1);api.opCancel();assert.equal(JSON.stringify(cam.keys),saved);assert.equal(api.op.phase,'closed');
 const simple=api.opSimplify(Array.from({length:501},(_,i)=>({t:i/100,pos:[i/100,0,0],rot:[0,0,0],focal:35})));assert.equal(simple.length,2);
 console.log('PASS: real Three.js camera math; 0.25x rehearsal; scene-time sampling; pause; full/partial takes; original preservation; cancel; key simplification; unchanged object tracks');
+
+// Regression: adding/removing a second movement key should curve smoothly, not kick.
+function diagonalRun(fps){
+  api.opStage(); api.op.target=null; api.op.speed=3; api.op.smooth=.18;
+  shotCam.position.set(0,4,0);shotCam.rotation.set(0,0,0,'YXZ');
+  api.op.yaw=api.op.pitch=api.op.roll=0;
+  const dt=1/fps, step=n=>{for(let i=0;i<n;i++)api.opUpdate(dt);};
+  api.op.keys.add('KeyW');step(fps*2);
+  assert(Math.abs(api.op.velocity.z+3)<.001);
+  const old=api.op.velocity.clone();
+  api.op.keys.add('KeyD');step(1);
+  const kick=api.op.velocity.distanceTo(old);
+  if(fps===60)assert(kick<.015, 'diagonal velocity kick: '+kick);
+  step(fps*2-1);
+  assert(Math.abs(api.op.velocity.x-3/Math.sqrt(2))<.002);
+  assert(Math.abs(api.op.velocity.length()-3)<.002);
+  api.op.keys.delete('KeyD');step(fps*2);
+  assert(Math.abs(api.op.velocity.x)<.001);assert(Math.abs(api.op.velocity.z+3)<.001);
+  api.op.keys.delete('KeyW');step(fps*2);
+  assert(api.op.velocity.length()<.001);
+  const position=shotCam.position.clone();api.opCancel();return {position,kick};
+}
+const d30=diagonalRun(30),d60=diagonalRun(60),d120=diagonalRun(120);
+assert(d30.position.distanceTo(d60.position)<1e-8);
+assert(d120.position.distanceTo(d60.position)<1e-8);
+console.log('PASS: diagonal key transitions, continuous acceleration, no speed boost, soft release, equal paths at 30/60/120 Hz; first-frame velocity change at 60Hz:',d60.kick.toFixed(5),'m/s');
