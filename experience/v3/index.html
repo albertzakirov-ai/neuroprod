@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0e0d">
+<meta name="description" content="Нейро/Продакшн — путешествие по пространству креаторов.">
+<title>NEURO/PROD — Мультивселенная креаторов · V3</title>
+<link rel="preload" as="image" href="../v2/assets/entry.webp">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--paper:#f0e9dc;--muted:#c0b9a9;--amber:#eab97d;--bg:#0b0c0b;--screen:100svh;--leg:165svh}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:auto}body{margin:0;color:var(--paper);font:13px/1.5 'Golos Text',Arial,sans-serif;overscroll-behavior-x:none}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:6px}button:hover,a:hover{color:var(--amber)}
+#journey{height:calc(var(--screen) + 2 * var(--leg));position:relative}
+.stage{height:var(--screen);position:sticky;top:0;overflow:hidden;isolation:isolate;background:#151411}
+.fallback,.scene-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fallback{background:url('../v2/assets/entry.webp') 56% center/cover no-repeat;z-index:0;transition:background-image .1s}.scene-canvas{z-index:1;opacity:0;transition:opacity .25s}.scene-canvas.ready{opacity:1}
+.shading{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(7,8,7,.82),transparent 21%,transparent 55%,rgba(5,6,5,.9) 100%),linear-gradient(90deg,rgba(5,6,5,.12),transparent 70%);box-shadow:inset 0 0 150px #0005}
+.header{position:absolute;z-index:5;top:0;left:0;right:0;padding:max(24px,env(safe-area-inset-top)) 4.2vw 0;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{font-size:clamp(17px,2vw,26px);font-weight:800;letter-spacing:-.08em;white-space:nowrap;line-height:1}.logo i{color:var(--amber);font-style:normal}.nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,36px)}.nav a,.menu-toggle,.home{font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}.home{border:1px solid #e8dfcb60;padding:11px 14px;display:inline-flex;gap:8px;align-items:center}.menu-toggle{display:none}
+.scene-ui{position:absolute;inset:0;z-index:3;pointer-events:none}
+.scene-panel{position:absolute;bottom:clamp(105px,17vh,185px);left:4.2vw;max-width:min(420px,42vw);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .36s,transform .5s,visibility .36s;pointer-events:none}
+.scene-panel.right{left:auto;right:4.2vw;text-align:right}.scene-panel.active{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}.scene-panel .eyebrow{display:flex;align-items:center;gap:9px;color:var(--amber);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}.scene-panel.right .eyebrow{justify-content:flex-end}.eyebrow:before{content:'';width:26px;height:1px;background:var(--amber)}.scene-panel h1,.scene-panel h2{font-size:clamp(27px,3.8vw,54px);line-height:1.04;font-weight:700;letter-spacing:-.048em;margin:0 0 12px;text-wrap:balance;text-shadow:0 1px 18px #0008}.scene-panel p{max-width:320px;margin:0 0 19px;font-size:clamp(12px,1vw,15px);color:var(--muted);line-height:1.6;text-shadow:0 2px 6px #000}.scene-panel.right p{margin-left:auto}.action{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;font-size:11px;font-weight:650;letter-spacing:.07em;padding:12px 17px;border:1px solid #f0e9dcb0;background:#0b0c0b38;backdrop-filter:blur(8px);text-transform:uppercase}.action:hover{background:var(--paper);color:#151411}.action .arr{font-size:17px;line-height:1}
+.bottom{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:4.2vw;right:4.2vw;z-index:5;display:grid;grid-template-columns:55px 1fr auto;align-items:center;gap:22px}.counter{font:11px/1.3 monospace;letter-spacing:.1em;color:var(--muted);white-space:nowrap}.counter strong{font-weight:700;color:var(--paper)}.rail{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative}.track{position:absolute;top:5px;height:1px;background:#ffffff42;left:0;right:0;pointer-events:none}.fill{height:1px;background:var(--amber);width:0;position:relative;box-shadow:0 0 9px var(--amber)}.fill:after{content:'';position:absolute;right:-2px;top:-2px;width:5px;height:5px;background:#fff2cf;border-radius:50%;box-shadow:0 0 15px 3px #ffd19d}.station{position:relative;padding:17px 4px 0 0;text-align:left;color:#c3b9a8b0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}.station:nth-of-type(3){text-align:right;padding-right:0}.station:nth-of-type(2){text-align:center}.station.active{color:var(--paper)}.scrollhint{font:10px/1.35 monospace;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:10px;color:#dfd7c7;white-space:nowrap}.scrollhint span{font-size:20px;font-weight:400}.scrollhint:disabled{opacity:.5;cursor:default}
+.scene-edge{position:absolute;top:50%;right:4.2vw;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:11px}.edge{width:7px;height:7px;padding:0;border:1px solid #e8e4d18c;transform:rotate(45deg);background:#12110f8c;position:relative}.edge:before{content:'';position:absolute;inset:-9px}.edge.active{border-color:var(--amber);background:var(--amber);box-shadow:0 0 9px var(--amber)}.edge:hover{background:var(--paper)}
+.skip{position:absolute;top:-100px;left:4vw;z-index:8;padding:12px;background:#141411;color:var(--paper)}.skip:focus{top:12px}
+#footer{position:relative;background:#0b0c0b;padding:clamp(42px,8vw,90px) 4.2vw;display:grid;grid-template-columns:1fr 1fr;gap:40px;border-top:1px solid #ffffff20}#footer h2{font-size:clamp(28px,5vw,66px);line-height:1.02;letter-spacing:-.06em;margin:0;max-width:530px}#footer h2 span{color:#8e8a7f}#footer a{display:flex;justify-content:space-between;border-top:1px solid #ffffff30;font-size:clamp(15px,2.4vw,26px);padding:16px 3px;letter-spacing:-.035em}#footer a:last-child{border-bottom:1px solid #ffffff30}#footer a span{color:var(--amber)}
+@media(max-width:700px){:root{--leg:145svh}.header{padding-left:5vw;padding-right:5vw;gap:12px}.logo{font-size:21px}.nav{display:none;position:absolute;top:calc(max(24px,env(safe-area-inset-top)) + 42px);left:5vw;right:5vw;background:#11110ff5;border:1px solid #e8dfcb40;padding:16px 20px;align-items:stretch;gap:0;flex-direction:column;box-shadow:0 10px 35px #0007}.nav.open{display:flex}.nav a{font-size:12px;padding:15px 0;border-bottom:1px solid #ffffff18}.nav a:last-child{border-bottom:0}.home{display:none}.menu-toggle{display:block;font-size:11px;letter-spacing:.1em;padding:6px 0}.scene-panel,.scene-panel.right{left:5vw;right:5vw;bottom:clamp(115px,20svh,155px);text-align:left;max-width:88vw}.scene-panel.right .eyebrow{justify-content:flex-start}.scene-panel.right p{margin-left:0}.scene-panel h1,.scene-panel h2{font-size:clamp(34px,10vw,50px);max-width:350px}.scene-panel p{font-size:13px;max-width:310px}.shading{background:linear-gradient(180deg,#050605b0,transparent 23%,transparent 32%,#05060526 46%,#050605b8 72%,#050605f5 100%);box-shadow:none}.scene-edge{display:none}.bottom{left:5vw;right:5vw;gap:12px;grid-template-columns:43px 1fr}.counter{font-size:10px}.scrollhint{display:none}.station{font-size:9px;letter-spacing:.03em;padding-top:16px}.action{font-size:11px}.scene-panel .eyebrow{font-size:10px;margin-bottom:8px}#footer{grid-template-columns:1fr;gap:25px;padding:48px 5vw}}
+@media(max-height:520px) and (orientation:landscape){.scene-panel{bottom:76px}.scene-panel h1,.scene-panel h2{font-size:29px}.scene-panel p{margin-bottom:10px}.bottom{bottom:12px}.header{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){.scene-panel,.scene-canvas,.fallback{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#footer">Перейти к разделам</a>
+<main id="journey">
+ <div class="stage">
+   <div class="fallback" id="fallback" aria-hidden="true"></div>
+   <canvas id="canvas" class="scene-canvas" aria-hidden="true"></canvas>
+   <div class="shading"></div>
+   <header class="header">
+     <a class="logo" href="/">NEURO<i>/</i>PROD</a>
+     <nav class="nav" id="nav" aria-label="Разделы сайта">
+       <a href="/courses/neuroproduction/">Обучение</a><a href="/alumni/">Выпускники</a><a href="/creator/">Creator Studio</a><a href="/courses/neuroproduction/#works">Работы</a><a href="/studio/">Кабинет</a>
+     </nav>
+     <a class="home" href="/">На сайт <span>↗</span></a>
+     <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="nav">Меню ☰</button>
+   </header>
+   <div class="scene-ui">
+     <section class="scene-panel right active" data-panel="0">
+       <div class="eyebrow">Мультивселенная креаторов</div>
+       <h1>Создаём миры.</h1>
+       <p>Видео, нейросети, обучение и инструменты для тех, кто создаёт новую реальность.</p>
+       <button class="action" data-go="1">Начать путешествие <span class="arr">↓</span></button>
+     </section>
+     <section class="scene-panel" data-panel="1" inert>
+       <div class="eyebrow">Нейро/Продакшн</div>
+       <h2>От идеи до своего фильма.</h2>
+       <p>Пять уроков, практика, разбор работ и портфолио. Учись создавать кино с AI.</p>
+       <a class="action" href="/courses/neuroproduction/">Смотреть программу <span class="arr">↗</span></a>
+     </section>
+     <section class="scene-panel right" data-panel="2" inert>
+       <div class="eyebrow">Alumni</div>
+       <h2>Люди, которые создают.</h2>
+       <p>Знакомься с выпускниками, их работами и новыми именами в креативной индустрии.</p>
+       <a class="action" href="/alumni/">Смотреть портфолио <span class="arr">↗</span></a>
+     </section>
+   </div>
+   <div class="scene-edge" aria-label="Навигация по сценам"><button class="edge active" aria-label="Вход" data-go="0"></button><button class="edge" aria-label="Обучение" data-go="1"></button><button class="edge" aria-label="Выпускники" data-go="2"></button></div>
+   <div class="bottom">
+     <div class="counter"><strong id="counter">01</strong> / 03</div>
+     <div class="rail" aria-label="Маршрут"><div class="track"><div class="fill" id="fill"></div></div><button class="station active" data-go="0" aria-current="step">Вход</button><button class="station" data-go="1">Обучение</button><button class="station" data-go="2">Выпускники</button></div>
+     <button class="scrollhint" id="advance">Далее <span>↓</span></button>
+   </div>
+ </div>
+</main>
+<footer id="footer">
+ <h2>Продолжай<br><span>исследовать.</span></h2>
+ <div><a href="/courses/neuroproduction/">Обучение <span>↗</span></a><a href="/alumni/">Выпускники <span>↗</span></a><a href="/creator/">Creator Studio <span>↗</span></a><a href="/courses/neuroproduction/#works">Работы <span>↗</span></a><a href="/studio/">Личный кабинет <span>↗</span></a><a href="/">Главная <span>↗</span></a></div>
+</footer>
+<noscript><style>#journey{height:100svh}.scene-edge,.bottom,.action{display:none}#footer{display:grid}</style></noscript>
+<script>
+(()=>{
+'use strict';
+const stage=document.querySelector('.stage'),journey=document.getElementById('journey'),canvas=document.getElementById('canvas'),fallback=document.getElementById('fallback'),panels=[...document.querySelectorAll('[data-panel]')],stations=[...document.querySelectorAll('.station')],edges=[...document.querySelectorAll('.edge')],counter=document.getElementById('counter'),fill=document.getElementById('fill'),next=document.getElementById('advance'),nav=document.getElementById('nav'),menu=document.getElementById('menuToggle');
+const urls=['../v2/assets/entry.webp','../v2/assets/education.webp','../v2/assets/alumni.webp'];
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let reduced=motion.matches,active=0,p=0,px=0,py=0,mx=0,my=0,render=null,glReady=false,visible=true,last=0,flight=0;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
+const leg=()=>Math.max(1,(journey.offsetHeight-stage.offsetHeight)/2);
+// A button drives a timed, interruptible camera flight. The wheel/touch controls
+// the same timeline continuously; changing direction scrubs the same shot.
+function cancelFlight(){if(flight){cancelAnimationFrame(flight);flight=0}}
+const go=i=>{
+ i=clamp(i,0,2);cancelFlight();
+ const start=scrollY,dest=journey.offsetTop+leg()*i,d=dest-start;
+ nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
+ if(reduced||Math.abs(d)<4){window.scrollTo(0,dest);return;}
+ const began=performance.now(),duration=clamp(Math.abs(d)/leg()*3700,950,6200);
+ function tick(now){const t=clamp((now-began)/duration),e=t*t*(3-2*t);
+   window.scrollTo(0,start+d*e);
+   flight=t<1?requestAnimationFrame(tick):0;
+ }
+ flight=requestAnimationFrame(tick);
+};
+for(const name of ['wheel','touchstart','pointerdown'])window.addEventListener(name,cancelFlight,{passive:true});
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancelFlight()});
+document.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>go(+x.dataset.go)));
+next.addEventListener('click',()=>active===2?document.getElementById('footer').scrollIntoView({behavior:reduced?'instant':'smooth'}):go(active+1));
+menu.addEventListener('click',()=>{let open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}});
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||reduced)return;px=e.clientX/innerWidth-.5;py=e.clientY/stage.offsetHeight-.5});
+stage.addEventListener('pointerleave',()=>{px=py=0});
+motion.addEventListener('change',()=>reduced=motion.matches);
+function setActive(i){
+ if(active===i)return;active=i;
+ panels.forEach((v,j)=>{v.classList.toggle('active',j===i);v.inert=j!==i});
+ stations.forEach((v,j)=>{v.classList.toggle('active',j===i);j===i?v.setAttribute('aria-current','step'):v.removeAttribute('aria-current')});
+ edges.forEach((v,j)=>v.classList.toggle('active',j===i));
+ counter.textContent='0'+(i+1);
+ next.innerHTML=i===2?'Разделы <span>↓</span>':'Далее <span>↓</span>';
+ fallback.style.backgroundImage='url("'+urls[i]+'")';
+ fallback.style.backgroundPosition=['58% center','43% center','68% center'][i];
+}
+function position(){return clamp((scrollY-journey.offsetTop)/leg(),0,2)}
+new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(stage);
+function loop(now){
+ requestAnimationFrame(loop);if(document.hidden||!visible)return;
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ const target=position(),k=reduced?1:1-Math.exp(-dt*6.8);
+ p+=(target-p)*k;mx+=(px-mx)*.035;my+=(py-my)*.035;
+ const i=Math.min(1,Math.floor(p)),f=p-i;
+ const travel=i===0?smooth(.045,.94,f):smooth(.15,.83,f),j=travel<.5?i:i+1;
+ setActive(j);
+ const moving=!reduced&&travel>.005&&travel<.995;
+ const textVisibility=travel<.5?1-smooth(.015,.23,travel):smooth(.76,.985,travel);
+ panels[active].style.opacity=moving?String(textVisibility):'';
+ panels[active].style.pointerEvents=moving&&textVisibility<.8?'none':'';
+ panels[active].style.transform=moving?'translateY('+((travel<.5?-1:1)*(1-textVisibility)*14)+'px)':'';
+ panels.forEach((v,n)=>{if(n!==active){v.style.opacity='';v.style.transform='';v.style.pointerEvents=''}});
+ fill.style.width=(target/2*100)+'%';
+ if(render)render(i,reduced?(travel<.5?0:1):travel,now/1000,moving);
+ else if(!reduced){const swing=(travel<.5?travel:travel-1)*((i===0)?1:-1);fallback.style.transform='scale('+ (1.055+Math.abs(swing)*.28) +') translateX('+ (swing*-12+Math.sin(now*.0006)*.3) +'%)';}
+ else fallback.style.transform='none';
+}
+requestAnimationFrame(loop);
+function initGL(){
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});
+ if(!gl)return;
+ const vertex='attribute vec2 a; varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+ const fragment=`
+ precision mediump float;
+ varying vec2 uv; uniform sampler2D imgA,imgB;
+ uniform float mixT,aspect,mobile,time,dir,idx,still,mouseX,mouseY;
+ const float ar=1672./941.;
+ float ease(float x){return x*x*(3.-2.*x);}
+ vec2 frame(vec2 p,float scene,float travel,float incoming){
+  float side=scene<.5?1.:(scene<1.5?-1.:1.);
+  float focal=scene<.5?.60:scene<1.5?.43:.67;
+  vec2 q=p-.5;
+  float roll=dir*(incoming>.5?-1.:1.)*.065*travel;
+  mat2 r=mat2(cos(roll),-sin(roll),sin(roll),cos(roll));
+  q=r*q;
+  float zoom=1.095+travel*(incoming>.5?.14:.43);
+  vec2 cover=vec2(min(1.,aspect/ar),min(1.,ar/aspect));
+  q*=cover/zoom;
+  float yaw=dir*(incoming>.5?1.:-1.)*travel*.19;
+  // Projective lens warp: rather than a flat pan, edge perspective responds to direction.
+  float z=1.+q.x*yaw*1.6;
+  q/=max(.68,z);
+  float wide=dot(q,q)*.105;
+  q*=1.+wide;
+  // Approximate layered perspective: foreground floor and wall move faster than the horizon.
+  float nearF=clamp(pow(p.y,2.)*.55+pow(abs(p.x-.5)*2.,2.)*.36,0.,1.);
+  float breathe=sin(time*.61+scene*1.7)*.006*still;
+  q.x+= (yaw*.37 + breathe + mouseX*.009*still)*( .50+nearF );
+  q.y+= (cos(time*.48+scene)*.003 + mouseY*.007)*still*(.55+nearF);
+  float cx=mix(.5,focal,mobile);
+  return clamp(q+vec2(cx,.5),.004,.996);
+ }
+ vec3 sceneTex(sampler2D im,vec2 p,float scene,float moving,float incoming){
+  vec2 s=frame(p,scene,moving,incoming);
+  return texture2D(im,s).rgb;
+ }
+
+ // First leg: a sequence of two projective camera paths connected by a
+ // foreground concrete jamb. The jamb is sampled from the original entrance,
+ // not a black graphic wipe. The camera approaches the illuminated opening,
+ // turns past its near wall, then settles on the frozen figure in the next hall.
+ vec2 lens(vec2 p,float zoom,vec2 aim,float yaw,float pitch,float roll){
+   vec2 cover=vec2(min(1.,aspect/ar),min(1.,ar/aspect));
+   vec2 q=(p-.5)*cover/zoom;
+   float co=cos(roll),si=sin(roll);
+   q=mat2(co,-si,si,co)*q;
+   // Perspective projection: the close side travels further than the far side.
+   q/=max(.68,1.+q.x*yaw+q.y*pitch);
+   q*=1.+dot(q,q)*.10;
+   return q+aim;
+ }
+ vec3 filmSample(sampler2D im,vec2 u,vec2 drift,float blur){
+   u=clamp(u,.006,.994);
+   vec2 d=drift*blur;
+   vec3 c=texture2D(im,u).rgb*.42;
+   c+=texture2D(im,clamp(u+d,.004,.996)).rgb*.24;
+   c+=texture2D(im,clamp(u-d,.004,.996)).rgb*.24;
+   c+=texture2D(im,clamp(u+d*2.,.004,.996)).rgb*.05;
+   c+=texture2D(im,clamp(u-d*2.,.004,.996)).rgb*.05;
+   return c;
+ }
+ vec3 entranceFlight(vec2 p,float t){
+   float advance=smoothstep(.02,.53,t);
+   float emerge=smoothstep(.49,.985,t);
+   float velocity=sin(t*3.14159265);
+   float idle=1.-smoothstep(.0,.08,t);
+   vec2 baseA=vec2(mix(.5,.60,mobile),.5);
+   vec2 baseB=vec2(mix(.5,.43,mobile),.5);
+   float floatX=sin(time*.61)*.004*still;
+   vec2 breath=vec2(floatX+mouseX*.008*still,cos(time*.48)*.003*still+mouseY*.005*still);
+   // Lead the eye into the warm opening on the RIGHT of the entrance.
+   vec2 aimA=mix(baseA,vec2(.694,.628),advance)+breath*idle;
+   vec2 ua=lens(p,mix(1.095,2.38,advance),aimA,-advance*.95,advance*.22,advance*.055);
+   // The door recess approaches the lens: selective foreground perspective.
+   float sideA=pow(abs(p.x-.5)*2.,2.);
+   ua.x-=advance*.022*sideA*(1.-p.y);
+   vec3 a=filmSample(imgA,ua,vec2(.014,.004),velocity*.48);
+   // The new atrium is first seen from an off-axis viewpoint, then the
+   // camera eases back to its original photographic composition.
+   float arrive=1.-emerge;
+   vec2 aimB=mix(baseB,vec2(.405,.565),arrive)+breath*emerge*.7;
+   vec2 ub=lens(p,mix(1.095,1.58,arrive),aimB,arrive*.78,-arrive*.13,-arrive*.04);
+   vec3 b=filmSample(imgB,ub,vec2(.012,-.003),velocity*.45);
+   // A real architectural jamb crosses the lens. Project its slab in
+   // perspective so that the leading and trailing edges have different
+   // slopes, rather than cross-fading two flat pictures.
+   float turn=smoothstep(.29,.73,t);
+   float center=mix(1.83,-.83,turn);
+   float skew=.25*(p.y-.5);
+   float leading=center-.71+skew;
+   float trailing=center+.71+skew*.30;
+   float inside=smoothstep(leading-.013,leading+.013,p.x)*(1.-smoothstep(trailing-.013,trailing+.013,p.x));
+   float reveal=smoothstep(trailing-.01,trailing+.01,p.x);
+   float phase=clamp((p.x-leading)/1.42,0.,1.);
+   // Sample actual rough stone on the entrance column at grazing angle.
+   vec2 wallUV=vec2(.487+phase*.064,.14+p.y*.73);
+   vec3 stone=filmSample(imgA,wallUV,vec2(.008,0.),velocity*.9);
+   float nearShade=.30+.30*pow(phase,1.9);
+   float rim=exp(-pow((phase-.03)/.035,2.))*.19+exp(-pow((phase-.97)/.031,2.))*.12;
+   stone=stone*nearShade+vec3(.62,.44,.25)*rim;
+   vec3 col=mix(a,b,reveal);
+   col=mix(col,stone,inside);
+   // Realistic momentary exposure change as the lamp is occluded.
+   float eclipse=smoothstep(.30,.48,t)*(1.-smoothstep(.55,.79,t));
+   col*=1.-eclipse*.13;
+   return col;
+ }
+ void main(){
+  vec2 p=vec2(uv.x,1.-uv.y);
+  if(idx<.5){
+    float t=mixT;
+    vec3 col=entranceFlight(p,t);
+    if(t<.055)col=mix(sceneTex(imgA,p,idx,0.,0.),col,smoothstep(0.,.055,t));
+    if(t>.92)col=mix(col,sceneTex(imgB,p,idx+1.,0.,1.),smoothstep(.92,1.,t));
+    float vign=1.-.19*pow(length((p-.5)*vec2(1.15,.88)),1.6);
+    gl_FragColor=vec4(col*vign,1.);
+    return;
+  }
+  float t=mixT;
+  float aTravel=smoothstep(.03,.61,t),bTravel=1.-smoothstep(.42,.98,t);
+  vec3 a=sceneTex(imgA,p,idx,aTravel,0.);
+  vec3 b=sceneTex(imgB,p,idx+1.,bTravel,1.);
+  // A concrete foreground edge eclipses the lens during the corner turn.
+  float edge=dir>0.?p.x:1.-p.x;
+  edge+=(p.y-.5)*.09;
+  float curtain=mix(-.27,1.27,t);
+  float w=1.-smoothstep(curtain-.015,curtain+.015,edge);
+  float pillar=(1.-smoothstep(.02,.17,abs(edge-curtain)))*smoothstep(.04,.20,t)*(1.-smoothstep(.80,.98,t));
+  vec3 col=mix(a,b,w);
+  col=mix(col,vec3(.039,.036,.031),pillar*.94);
+  // soft falloff of a wide-angle lens, not a graphic overlay
+  float vign=1.-.19*pow(length((p-.5)*vec2(1.15,.88)),1.6);
+  col*=vign;
+  gl_FragColor=vec4(col,1.);
+ }`;
+ function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vertex));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const attr=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
+ const U={};['imgA','imgB','mixT','aspect','mobile','time','dir','idx','still','mouseX','mouseY'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+ gl.uniform1i(U.imgA,0);gl.uniform1i(U.imgB,1);
+ const textures=urls.map(url=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>{const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const n of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,n,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);resolve(tex)};im.onerror=reject;im.src=url}));
+ let cw=0,ch=0;
+ Promise.all(textures).then(tex=>{
+   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();render=null;canvas.classList.remove('ready')});
+   render=(i,t,now,moving)=>{
+     const dpr=Math.min(devicePixelRatio||1,1.45),w=Math.round(stage.clientWidth*dpr),h=Math.round(stage.clientHeight*dpr);
+     if(w!==cw||h!==ch){cw=canvas.width=w;ch=canvas.height=h;gl.viewport(0,0,w,h)}
+     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[i+1]);
+     for(const [n,v] of Object.entries({mixT:t,aspect:w/h,mobile:clamp((1.45-w/h)/.7),time:now,dir:i===0?1:-1,idx:i,still:reduced?0:1,mouseX:mx,mouseY:my}))gl.uniform1f(U[n],v);
+     gl.drawArrays(gl.TRIANGLES,0,6);if(!glReady){glReady=true;canvas.classList.add('ready')}
+   };
+ }).catch(()=>{render=null});
+}
+try{initGL()}catch(err){console.warn('2D fallback',err)}
+})();
+</script>
+</body>
+</html>
