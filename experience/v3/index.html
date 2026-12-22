@@ -126,7 +126,7 @@ function loop(now){
  requestAnimationFrame(loop);if(document.hidden||!visible)return;
  const dt=Math.min(.05,(now-last)/1000||.016);last=now;
  const target=position(),k=reduced?1:1-Math.exp(-dt*6.8);
- p+=(target-p)*k;mx+=(px-mx)*.035;my+=(py-my)*.035;
+ const prevP=p;p+=(target-p)*k;const speed=clamp(Math.abs(p-prevP)/Math.max(dt,.001)*1.6);mx+=(px-mx)*.035;my+=(py-my)*.035;
  const i=Math.min(1,Math.floor(p)),f=p-i;
  const travel=i===0?smooth(.045,.94,f):smooth(.15,.83,f),j=travel<.5?i:i+1;
  setActive(j);
@@ -137,7 +137,7 @@ function loop(now){
  panels[active].style.transform=moving?'translateY('+((travel<.5?-1:1)*(1-textVisibility)*14)+'px)':'';
  panels.forEach((v,n)=>{if(n!==active){v.style.opacity='';v.style.transform='';v.style.pointerEvents=''}});
  fill.style.width=(target/2*100)+'%';
- if(render)render(i,reduced?(travel<.5?0:1):travel,now/1000,moving);
+ if(render)render(i,reduced?(travel<.5?0:1):travel,now/1000,moving,speed);
  else if(!reduced){const swing=(travel<.5?travel:travel-1)*((i===0)?1:-1);fallback.style.transform='scale('+ (1.055+Math.abs(swing)*.28) +') translateX('+ (swing*-12+Math.sin(now*.0006)*.3) +'%)';}
  else fallback.style.transform='none';
 }
@@ -149,7 +149,7 @@ function initGL(){
  const fragment=`
  precision mediump float;
  varying vec2 uv; uniform sampler2D imgA,imgB;
- uniform float mixT,aspect,mobile,time,dir,idx,still,mouseX,mouseY;
+ uniform float mixT,aspect,mobile,time,dir,idx,still,mouseX,mouseY,speed;
  const float ar=1672./941.;
  float ease(float x){return x*x*(3.-2.*x);}
  vec2 frame(vec2 p,float scene,float travel,float incoming){
@@ -208,7 +208,7 @@ function initGL(){
  vec3 entranceFlight(vec2 p,float t){
    float advance=smoothstep(.02,.53,t);
    float emerge=smoothstep(.49,.985,t);
-   float velocity=sin(t*3.14159265);
+   float velocity=speed*sin(t*3.14159265);
    float idle=1.-smoothstep(.0,.08,t);
    vec2 baseA=vec2(mix(.5,.60,mobile),.5);
    vec2 baseB=vec2(mix(.5,.43,mobile),.5);
@@ -239,11 +239,15 @@ function initGL(){
    float reveal=smoothstep(trailing-.01,trailing+.01,p.x);
    float phase=clamp((p.x-leading)/1.42,0.,1.);
    // Sample actual rough stone on the entrance column at grazing angle.
-   vec2 wallUV=vec2(.487+phase*.064,.14+p.y*.73);
+   vec2 wallUV=vec2(.472+phase*.119,.11+p.y*.79);
    vec3 stone=filmSample(imgA,wallUV,vec2(.008,0.),velocity*.9);
-   float nearShade=.30+.30*pow(phase,1.9);
+   float nearShade=.62+.25*pow(phase,1.9);
    float rim=exp(-pow((phase-.03)/.035,2.))*.19+exp(-pow((phase-.97)/.031,2.))*.12;
-   stone=stone*nearShade+vec3(.62,.44,.25)*rim;
+   // Subtle stationary surface grain is visible only when the camera is
+   // almost against the jamb. Keep it anchored to the material, not time.
+   float grit=fract(sin(dot(floor(wallUV*vec2(1500.,900.)),vec2(12.9898,78.233)))*43758.5453)-.5;
+   float lightSweep=.055*exp(-pow((p.y-.59+phase*.29)/.22,2.));
+   stone=stone*nearShade+vec3(.62,.44,.25)*rim+vec3(lightSweep+grit*.035);
    vec3 col=mix(a,b,reveal);
    col=mix(col,stone,inside);
    // Realistic momentary exposure change as the lamp is occluded.
@@ -282,17 +286,17 @@ function initGL(){
  function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vertex));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const attr=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
- const U={};['imgA','imgB','mixT','aspect','mobile','time','dir','idx','still','mouseX','mouseY'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+ const U={};['imgA','imgB','mixT','aspect','mobile','time','dir','idx','still','mouseX','mouseY','speed'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
  gl.uniform1i(U.imgA,0);gl.uniform1i(U.imgB,1);
  const textures=urls.map(url=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>{const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const n of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,n,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);resolve(tex)};im.onerror=reject;im.src=url}));
  let cw=0,ch=0;
  Promise.all(textures).then(tex=>{
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();render=null;canvas.classList.remove('ready')});
-   render=(i,t,now,moving)=>{
+   render=(i,t,now,moving,speed)=>{
      const dpr=Math.min(devicePixelRatio||1,1.45),w=Math.round(stage.clientWidth*dpr),h=Math.round(stage.clientHeight*dpr);
      if(w!==cw||h!==ch){cw=canvas.width=w;ch=canvas.height=h;gl.viewport(0,0,w,h)}
      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[i+1]);
-     for(const [n,v] of Object.entries({mixT:t,aspect:w/h,mobile:clamp((1.45-w/h)/.7),time:now,dir:i===0?1:-1,idx:i,still:reduced?0:1,mouseX:mx,mouseY:my}))gl.uniform1f(U[n],v);
+     for(const [n,v] of Object.entries({mixT:t,aspect:w/h,mobile:clamp((1.45-w/h)/.7),time:now,dir:i===0?1:-1,idx:i,still:reduced?0:1,mouseX:mx,mouseY:my,speed}))gl.uniform1f(U[n],v);
      gl.drawArrays(gl.TRIANGLES,0,6);if(!glReady){glReady=true;canvas.classList.add('ready')}
    };
  }).catch(()=>{render=null});
