@@ -26,8 +26,10 @@ nav a,.btn,.tag,.num,.switch button,.credit,.tags,.pause,.toggle{font:400 .78rem
 nav{gap:26px}.toggle{display:none}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:var(--rust);padding:14px 22px;color:#fff4de;letter-spacing:.15em;text-align:center}
 .btn:hover{background:#a8321e}header .btn{min-height:42px;padding:10px 19px}
 .hero{isolation:isolate;position:relative;display:grid;align-items:end;grid-template-columns:65% 35%;min-height:100vh;min-height:100svh;padding:178px var(--side) clamp(42px,8vh,95px);background:#201c16}
-.bg,.hero:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2;object-fit:cover}
-.hero:after{content:'';z-index:-1;background:linear-gradient(180deg,#100f0ce6,transparent 25%,#1513102b 40%,#14110eda 88%,#161513),linear-gradient(90deg,#1d18153d 45%,#151210ae)}
+.bg,.hero:before,.hero:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2;object-fit:cover}
+.hero:before,.hero:after{content:'';z-index:-1;pointer-events:none}
+.hero:before{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.24) 0 1px,transparent 1px 4px),rgba(12,9,7,.16)}
+.hero:after{background:linear-gradient(180deg,#100f0ce6,transparent 25%,#1513104a 40%,#14110e9c 59%,#14110eda 88%,#161513),linear-gradient(90deg,#1d18153d 45%,#151210ae)}
 h1,h2,h3,.date,.intro,.cards b{font:700 1rem/1.02 var(--heading);letter-spacing:-.005em;text-transform:uppercase}
 h1{font-size:min(10vw,160px);line-height:.96;margin:12px 0 15px}
 h1 span{color:#d64d2b}.date{font-size:min(3.9vw,66px);color:#ec805c}
@@ -74,7 +76,7 @@ header{height:62px}header img{width:128px;margin-left:-9px}header .btn,.toggle{f
 nav{display:none;position:absolute;top:60px;left:0;right:0;background:#161513fa;padding:12px var(--side) 20px}
 nav.open{display:grid;gap:0}nav a{display:block;padding:15px 0;border-top:1px solid var(--line);font-size:.9rem}
 .hero{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:34px;padding:clamp(185px,30svh,360px) var(--side) 37px}
-.hero:after{background:linear-gradient(#17120fa6,transparent 21%,#15100e69 39%,#15120edb 66%,#161513 100%)}
+.hero:after{background:linear-gradient(#17120fa6,transparent 21%,#15100e8c 39%,#15120edb 66%,#161513 100%)}
 .pause{top:77px;font-size:.7rem}.tag{font-size:.73rem}h1{font-size:min(18vw,112px);margin:10px 0 13px}.date{font-size:min(8vw,48px)}
 .tags{margin-top:14px;font-size:.68rem;gap:6px}.tags span{padding:3px 6px}
 .intro{font-size:1.1rem;max-width:19em}li{font-size:.81rem;line-height:1.55}ul{margin:16px 0 21px}.hero .btn{width:100%}
@@ -121,7 +123,7 @@ th,td{padding:10px 1px}thead th{font-size:clamp(.8rem,3.8vw,1.2rem)}tbody th{fon
 <noscript><a href="/m/higgsfield-contest.mp4">Смотреть Higgsfield</a></noscript>
 </div></section>
 <section id="price"><h2>Сравнение тарифов</h2><p>Одна программа. Разный уровень поддержки.</p>
-<table aria-label="Что входит в стоимость"><thead><tr><th scope="col">Что входит</th><th scope="col">START<span>20 000 ₽</span></th><th scope="col">PRO<span>25 000 ₽</span></th><th scope="col">MENTOR<span>35 000 ₽</span></th></tr></thead><tbody>
+<table aria-label="Что входит в стоимость"><thead><tr><th scope="col">Что входит</th><th scope="col">START<span>25 000 ₽</span></th><th scope="col">PRO<span>30 000 ₽</span></th><th scope="col">MENTOR<span>40 000 ₽</span></th></tr></thead><tbody>
 <tr><th scope="row">Уроки и задания</th><td aria-label="Входит">✓</td><td aria-label="Входит">✓</td><td aria-label="Входит">✓</td></tr>
 <tr><th scope="row">Минимум 4 работы</th><td aria-label="Входит">✓</td><td aria-label="Входит">✓</td><td aria-label="Входит">✓</td></tr>
 <tr><th scope="row">Проверка работ</th><td class="no" aria-label="Не входит">—</td><td aria-label="Входит">✓</td><td aria-label="Входит">✓</td></tr>
