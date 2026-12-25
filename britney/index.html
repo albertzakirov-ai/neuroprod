@@ -3,49 +3,123 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BRITNEY. Школа нейрорежиссуры Альберта Закирова</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Нейро/продакшн онлайн. За 4 недели создадите минимум 4 ролика для портфолио. Программа, работы выпускниц и тарифы.">
+<meta name="description" content="Нейро/продакшн онлайн. За 4 недели создадите минимум 4 ролика для портфолио. Программа, шоурил Альберта Закирова и тарифы.">
 <meta property="og:title" content="BRITNEY. Нейро/продакшн онлайн">
 <meta property="og:description" content="4 недели · минимум 4 ролика · старт 30–31 января 2027. Курс Альберта Закирова.">
-<meta property="og:image" content="https://neuro-prod.ru/britney/logo.png">
+<meta property="og:image" content="https://neuro-prod.ru/m/showreel-2026.jpg">
 <meta name="theme-color" content="#161513">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Oswald:wght@600;700&amp;display=swap">
 <style>
-*{box-sizing:border-box}html{background:#161513;color:#f6ead6;font:100% Arial,sans-serif;scroll-padding-top:18px}
-body{margin:auto;width:min(92%,1060px);padding-bottom:44px}a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:#ff8872}header,nav,.row,footer,.worklinks{display:flex;align-items:center;justify-content:space-between;gap:14px}
-header{border-bottom:1px solid #494644}header img{width:clamp(145px,22vw,215px);margin-left:-1.6%}nav{gap:26px}nav a{text-decoration:none;font-weight:bold}
-h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.05em;line-height:1.04;text-wrap:balance}h1{font-size:clamp(2.56rem,5.55vw,4.4rem);margin:.33em 0}h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:24px}h3{font-size:clamp(1.16rem,2.4vw,1.52rem);letter-spacing:-.025em}
-p{color:#cec5b9;line-height:1.42;font-size:1.09rem}strong{color:#fff7ea}.tag,.num{color:#ff7356;font-size:.92rem;font-weight:bold;letter-spacing:.045em;text-transform:uppercase}
-.hero{display:grid;grid-template-columns:1fr .95fr;align-items:center;gap:4%;padding:48px 0 42px}.hero p{max-width:455px}.hero .big{font-size:clamp(1.26rem,2.6vw,1.65rem);color:#fff7ea;line-height:1.18;font-weight:bold;margin:0 0 14px;letter-spacing:-.02em}
-.btn{display:inline-flex;justify-content:center;align-items:center;min-height:48px;text-decoration:none;padding:14px 21px;color:white;background:#bf311b;font-weight:bold;border-radius:4px}.btn:hover{color:white;background:#d33c23}.actions{display:flex;gap:20px;align-items:center;margin-top:24px;flex-wrap:wrap}
-figure{margin:0}figure a{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;overflow:hidden}figure img{width:100%;display:block;height:auto;object-fit:cover}figcaption{font-size:.875rem;color:#c3b9ab;margin-top:10px}
-section{padding:38px 0;border-top:1px solid #524d48}
-.week{display:grid;grid-template-columns:16% 36% minmax(0,1fr);gap:12px;padding:20px 0;align-items:baseline;border-top:1px solid #393632}
-.finish{font-weight:bold;font-size:1.15rem;line-height:1.25;color:#f6ead6;border-top:1px solid #393632;padding-top:20px}
-.worklinks a{flex:1;background:#282523;padding:21px;text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:1.2rem;font-weight:bold}.worklinks span{font-size:1rem;color:#ff907a;text-decoration:underline;text-underline-offset:4px}
+*{box-sizing:border-box}
+:root{--ink:#161513;--cream:#f3e5ce;--soft:#cdc0ad;--rust:#bf3b22;--line:#f6ead633;--heading:'Oswald','Arial Narrow',Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--side:max(16px,calc((100vw - 1540px)/2))}
+html{background:var(--ink);color:var(--cream);font:100% var(--mono);scroll-padding-top:72px}
+body,h1,h2,h3,p,ul{margin:0}
+a,button{font:inherit;color:inherit;cursor:pointer;text-underline-offset:4px}
+a:hover,button:hover{color:white}
+button{border:none;background:none;padding:0}
+header,footer,nav,.switch,.actions,.credit,.tags{display:flex;align-items:center;gap:14px}
+header,footer,.credit{justify-content:space-between}
+header{position:fixed;inset:0 0 auto;z-index:5;height:76px;padding:0 var(--side);background:linear-gradient(#12100eeb,transparent)}
+header.solid{background:#161513f5;border-bottom:1px solid var(--line)}
+header img{display:block;width:167px;margin-left:-11px}
+nav a,.btn,.tag,.num,.switch button,.credit,.tags,.pause,.toggle{font:400 .78rem/1.45 var(--mono);text-transform:uppercase;letter-spacing:.105em;text-decoration:none}
+nav{gap:26px}.toggle{display:none}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:var(--rust);padding:14px 22px;color:#fff4de;letter-spacing:.15em;text-align:center}
+.btn:hover{background:#a8321e}header .btn{min-height:42px;padding:10px 19px}
+.hero{isolation:isolate;position:relative;display:grid;align-items:end;grid-template-columns:65% 35%;min-height:100vh;min-height:100svh;padding:178px var(--side) clamp(42px,8vh,95px);background:#201c16}
+.bg,.hero:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2;object-fit:cover}
+.hero:after{content:'';z-index:-1;background:linear-gradient(180deg,#100f0ce6,transparent 25%,#1513102b 40%,#14110eda 88%,#161513),linear-gradient(90deg,#1d18153d 45%,#151210ae)}
+h1,h2,h3,.date,.intro,.cards b{font:700 1rem/1.02 var(--heading);letter-spacing:-.005em;text-transform:uppercase}
+h1{font-size:min(10vw,160px);line-height:.96;margin:12px 0 15px}
+h1 span{color:#d64d2b}.date{font-size:min(3.9vw,66px);color:#ec805c}
+.tags{font-size:.76rem;margin-top:18px;gap:10px}.tags span{border:1px solid #fff4d743;padding:4px 9px}
+.intro{font-size:clamp(19px,1.52vw,28px);line-height:1.2;max-width:19em}
+ul{list-style:none;padding:0;margin:20px 0 25px}li{padding-left:17px;position:relative;font-size:.84rem;line-height:1.66;margin:7px 0;color:#f0e5d6}li:before{content:'';width:5px;height:5px;position:absolute;left:1px;top:9px;background:#e86642}
+.pause{position:absolute;top:100px;right:var(--side);background:#1714119c;border:1px solid #f3e5ce66;padding:10px 13px}
+section,footer{margin:0 var(--side);padding:62px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(2rem,6vw,6rem);margin-bottom:36px;text-wrap:balance}h3{font-size:clamp(1.25rem,2.1vw,2.2rem);line-height:1.1}
+p,small,footer{color:var(--soft);font-size:.94rem;line-height:1.65}
+.week{display:grid;grid-template-columns:16% 36% 1fr;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding:26px 0}
+.num,.cards em{color:#f18a66}.finish{border-top:1px solid var(--line);padding-top:24px;color:var(--cream)}
+#films{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:end;gap:3%}
+.credit{align-items:flex-start;flex-direction:column;gap:10px}
+.credit a{font:700 clamp(2rem,4vw,5rem)/1.07 var(--heading);text-decoration:none;letter-spacing:0}
+.credit a:last-child{font:400 .9rem var(--mono);text-transform:none;text-decoration:underline}
+.screen{position:relative;aspect-ratio:16/9;background:#0f0d0b}
+.screen video{width:100%;height:100%;object-fit:contain;display:block}
+[hidden],.screen video[hidden]{display:none!important}
+button{color:inherit;background:transparent;cursor:pointer;border:none}
+.play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 60%,#16151342)}
+.play span{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#f6ead6ef;transition:transform .2s}
+.play span:before,.switch button:before{content:'';border-block:9px solid transparent;border-left:15px solid #251f19;margin-left:4px}
+.play:hover span{transform:scale(1.09)}
+.switch button{padding:17px 0;width:50%;display:flex;align-items:center;justify-content:center;gap:8px;color:#c5b9ab;border-bottom:2px solid #474139}
+.switch button:before{border-block-width:5px;border-left:8px solid currentColor;margin:0}
+.switch button[aria-pressed=true]{color:var(--cream);border-color:var(--accent);background:#292420}
+.switch button[aria-pressed=true]:before{border-left-color:#ed6943}
+
+.switch button{font-size:.85rem}.switch button[aria-pressed=true]{border-color:var(--rust)}
 table{width:100%;border-collapse:collapse;table-layout:fixed;margin:24px 0 16px}th,td{border-bottom:1px solid #48433f;padding:14px 6px;text-align:center}th:first-child{text-align:left;width:40%;padding-left:0}tbody th{font-weight:normal;color:#e3dcd3}thead th{font-size:1.1rem;vertical-align:bottom}th:nth-child(3),td:nth-child(3){background:#381f19}th span{display:block;color:white;margin-top:6px}td{font-size:1.25rem;font-weight:bold}td.no{color:#968f86;font-weight:normal}small{display:block;font-size:.95rem;color:#c1b6aa;line-height:1.5}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards article{display:flex;flex-direction:column;gap:15px;background:#24211f;padding:23px}.cards article:nth-child(2){background:#381f19;box-shadow:inset 0 3px #eb5235}.cards p{font-size:1rem}.cards a{margin-top:auto}.cards b{font-size:1.86rem;letter-spacing:-.04em}del{color:#bcafa3;margin-right:8px}.cards h3 span{display:block;font-size:1rem;font-weight:normal;margin-top:5px;letter-spacing:0}.cards em{font-style:normal;color:#ff9277;font-size:.92rem;display:block;margin-top:8px}
 footer{padding-top:24px;border-top:1px solid #48433f}
-@media(max-width:850px){.hero{grid-template-columns:1fr;gap:30px;padding:30px 0}.hero p{max-width:100%}.hero h1{font-size:clamp(2.4rem,8vw,4rem)}figure{width:100%;max-width:540px}.cards{grid-template-columns:1fr}.worklinks{flex-direction:column}.worklinks a{width:100%;padding:18px 14px}.week{grid-template-columns:95px 1fr;gap:8px}.week p{grid-column:2}section{padding:28px 0}nav{gap:16px}nav a:first-child{display:none}.cards article{gap:12px}.cards h3 span{display:inline;margin-left:12px}.cards em{display:inline-block;margin-left:10px}}
-@media(max-width:600px){header img{margin-left:-11px}nav{font-size:.94rem}nav a:nth-child(2){display:none}.hero{padding:23px 0;gap:22px}.hero p{font-size:1rem}.actions{gap:15px;margin-top:18px}.tag{font-size:.84rem;letter-spacing:.02em}.btn{padding:12px 15px}.week{grid-template-columns:auto 1fr;gap:5px 13px;padding:15px 0}.num{font-size:.78rem;letter-spacing:0}.week p,.worklinks a{font-size:1rem}.week p{grid-column:1/-1}.worklinks span{font-size:.93rem}th,td{padding:11px 1px}thead th{font-size:clamp(.72rem,3.65vw,.91rem);letter-spacing:-.03em}tbody th{font-size:.9rem;line-height:1.2}th:first-child{width:38%;padding-right:7px}th span{font-size:clamp(.69rem,3.48vw,.89rem);letter-spacing:-.025em}h2{margin-bottom:16px}footer{font-size:.9rem;flex-wrap:wrap}.cards article{padding:18px}.cards em{display:block;margin-left:0}}
+
+.cards h3{font-size:2rem}.cards h3 span{font:400 .9rem var(--mono);text-transform:none}.cards p{font-size:.88rem}.cards em{font:400 .87rem var(--mono);color:#ef9978}.cards b{font-size:2rem}
+.cards article{padding:22px;gap:18px}.cards article:nth-child(2){background:#30211b;box-shadow:inset 0 3px var(--rust)}th:nth-child(3),td:nth-child(3){background:#30211b}
+th span{color:var(--cream)}th,td{font-size:1rem}thead th{font-family:var(--heading);font-size:1.5rem}th span{font-size:1.25rem}
+table{margin:28px 0 20px}footer{flex-wrap:wrap;padding:25px 0 40px}
+@media(max-width:1000px){.hero{grid-template-columns:58% 42%}nav{gap:12px}.cards article{padding:16px}.cards b{font-size:1.65rem}.cards del{display:block}nav a{font-size:.73rem}}
+@media(max-width:780px){
+:root{--side:14px}
+header{height:62px}header img{width:128px;margin-left:-9px}header .btn,.toggle{font-size:.69rem;padding:10px;letter-spacing:.07em;min-height:38px}
+.toggle{display:block;border:1px solid var(--line)}.actions{gap:7px}
+nav{display:none;position:absolute;top:60px;left:0;right:0;background:#161513fa;padding:12px var(--side) 20px}
+nav.open{display:grid;gap:0}nav a{display:block;padding:15px 0;border-top:1px solid var(--line);font-size:.9rem}
+.hero{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:34px;padding:clamp(185px,30svh,360px) var(--side) 37px}
+.hero:after{background:linear-gradient(#17120fa6,transparent 21%,#15100e69 39%,#15120edb 66%,#161513 100%)}
+.pause{top:77px;font-size:.7rem}.tag{font-size:.73rem}h1{font-size:min(18vw,112px);margin:10px 0 13px}.date{font-size:min(8vw,48px)}
+.tags{margin-top:14px;font-size:.68rem;gap:6px}.tags span{padding:3px 6px}
+.intro{font-size:1.1rem;max-width:19em}li{font-size:.81rem;line-height:1.55}ul{margin:16px 0 21px}.hero .btn{width:100%}
+section{padding:36px 0}h2{font-size:clamp(2rem,8vw,3rem);margin-bottom:24px}
+.week{grid-template-columns:auto 1fr;gap:10px 15px;padding:20px 0}.week p{grid-column:1/-1}.num{font-size:.75rem}
+#films{display:block}.credit{margin-bottom:20px}.switch button{letter-spacing:.03em;font-size:.76rem}
+.cards{grid-template-columns:1fr}.cards article{gap:12px;padding:20px}.cards del{display:inline}.cards h3 span{display:inline;margin-left:12px}.cards b{font-size:2rem}
+th,td{padding:10px 1px}thead th{font-size:clamp(.8rem,3.8vw,1.2rem)}tbody th{font-size:.83rem;line-height:1.36;overflow-wrap:anywhere}th:first-child{width:40%;padding-right:7px}th span{font-size:clamp(.8rem,3.8vw,1.2rem)}p,small,footer{font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
-<header><img src="logo.png" alt="BRITNEY. Школа нейрорежиссуры Альберта Закирова">
-<nav><a href="#course">Программа</a><a href="#works">Выпускники</a><a href="#price">Тарифы</a><a href="BRITNEY_compact.pdf">PDF</a></nav></header>
-<main><div class="hero"><div>
-<div class="tag">Онлайн · старт 30–31 января 2027</div>
-<h1>Создаём<br>режиссёров.</h1>
-<p class="big">За 4 недели создадите минимум 4 ролика для портфолио.</p>
-<p>Научитесь создавать видео с нейросетями для себя, своего бизнеса или клиентов. Можно начать с нуля.</p>
-<div class="actions"><a class="btn" href="#price">Сравнить тарифы</a><a href="#course">Программа</a></div>
+<header><a href="#main" aria-label="BRITNEY"><img src="logo.png" alt="BRITNEY. Школа нейрорежиссуры Альберта Закирова"></a>
+<nav id="menu"><a href="#course">Программа</a><a href="#films">Работы</a><a href="#price">Тарифы</a><a href="BRITNEY_compact.pdf">PDF</a></nav>
+<div class="actions"><a class="btn" href="#choose">Занять место</a><button type="button" class="toggle" aria-expanded="false" aria-controls="menu">Меню</button></div></header>
+<main id="main"><div class="hero">
+<video class="bg" autoplay playsinline muted aria-hidden="true" poster="/m/showreel-2026.jpg" src="/m/showreel-2026.mp4"></video>
+<button class="pause" type="button" aria-label="Приостановить фоновое видео">Ⅱ Пауза</button>
+<div><div class="tag">Школа нейрорежиссуры Альберта Закирова</div>
+<h1>BRITNEY<span>.</span></h1>
+<div class="date">Старт 30–31 января 2027</div>
+<div class="tags"><span>4 недели</span><span>Онлайн</span><span>С нуля</span></div></div>
+<div><p class="intro" style="color:var(--cream)">Научитесь создавать видео с нейросетями для себя, бизнеса и клиентов</p>
+<ul><li>Минимум 4 ролика для портфолио</li><li>От постановки кадра до монтажа и звука</li><li>Самостоятельно, с проверкой или с Альбертом</li></ul>
+<a class="btn" href="#price">Сравнить тарифы</a></div>
 </div>
-<figure><a href="https://neuro-prod.ru/alumni/?id=NP-2026-002#catalog" aria-label="Открыть портфолио Лейсан Исхаковой"><img src="frambini.jpg" width="734" height="1080" alt="Frambini"><img src="atremare.jpg" width="612" height="1080" alt="Atremare"><img src="skyclo.jpg" width="611" height="1080" alt="Skyclo"></a><figcaption>Лейсан Исхакова · выпускница офлайн-школы</figcaption></figure></div>
 <section id="course"><h2>Программа по неделям</h2>
 <div class="week"><div class="num">Неделя 1</div><h3>Нейросети и визуальный стиль</h3><p>Сгенерируете серию кадров в одном стиле и соберёте первый ролик.</p></div>
 <div class="week"><div class="num">Неделя 2</div><h3>Крупности, ракурсы и движение</h3><p>Научитесь управлять движением камеры и сделаете рекламу для бренда.</p></div>
 <div class="week"><div class="num">Неделя 3</div><h3>Свет, цвет и оптика</h3><p>Создадите сцену, в которой свет и тени задают настроение и глубину кадра.</p></div>
 <div class="week"><div class="num">Неделя 4</div><h3>Монтаж, звук и работа с клиентом</h3><p>Смонтируете выпускной ролик по брифу, добавите звук и внесёте правки.</p></div>
 <p class="finish">Пятое занятие — финальный разбор работ</p></section>
-<section id="works"><h2>Работы выпускниц офлайн-школы</h2>
-<div class="worklinks"><a href="https://neuro-prod.ru/alumni/?id=NP-2026-002#catalog">Лейсан Исхакова <span>Смотреть 8 работ</span></a><a href="https://neuro-prod.ru/alumni/?id=NP-2026-005#catalog">Айсылу Салахова <span>Смотреть 5 роликов</span></a></div></section>
+<section id="films">
+<div class="credit"><span>Автор курса</span><a href="https://www.instagram.com/albertzakirov/">Альберт Закиров</a><a href="https://www.instagram.com/albertzakirov/">@albertzakirov</a></div><div>
+<div class="screen">
+<video id="reel" playsinline controls preload="none" poster="/m/showreel-2026.jpg" src="/m/showreel-2026.mp4" aria-label="Шоурил Альберта Закирова 2026"></video>
+<video id="contest" hidden playsinline controls preload="none" poster="/m/higgsfield-contest.jpg" src="/m/higgsfield-contest.mp4" aria-label="Конкурсная работа Higgsfield"></video>
+<button type="button" class="play" aria-label="Воспроизвести видео" hidden><span></span></button>
+</div>
+<div class="switch" aria-label="Работы Альберта Закирова">
+<button type="button" aria-controls="reel" aria-pressed="true">Showreel 2026</button>
+<button type="button" aria-controls="contest" aria-pressed="false">Higgsfield</button>
+</div>
+<noscript><a href="/m/higgsfield-contest.mp4">Смотреть Higgsfield</a></noscript>
+</div></section>
 <section id="price"><h2>Сравнение тарифов</h2><p>Одна программа. Разный уровень поддержки.</p>
 <table aria-label="Что входит в стоимость"><thead><tr><th scope="col">Что входит</th><th scope="col">START<span>20 000 ₽</span></th><th scope="col">PRO<span>25 000 ₽</span></th><th scope="col">MENTOR<span>35 000 ₽</span></th></tr></thead><tbody>
 <tr><th scope="row">Уроки и задания</th><td aria-label="Входит">✓</td><td aria-label="Входит">✓</td><td aria-label="Входит">✓</td></tr>
@@ -72,4 +146,36 @@ footer{padding-top:24px;border-top:1px solid #48433f}
 <article><h3>MENTOR<span>С Альбертом</span><em>Всего 10 мест</em></h3><div><del>40 000 ₽</del> <b>35 000 ₽</b></div><p>Всё из PRO, личная обратная связь от Альберта Закирова и два созвона с ним.</p><a class="btn" href="https://www.instagram.com/albertzakirov/">Выбрать MENTOR</a></article>
 </div></section></main>
 <footer><a href="https://www.instagram.com/albertzakirov/">@albertzakirov</a><a href="BRITNEY_compact.pdf" download>Скачать программу в PDF</a></footer>
-</body></html>
+<script>
+const header=document.querySelector('header'),menu=document.querySelector('#menu'),burger=document.querySelector('.toggle');
+const head=()=>header.classList.toggle('solid',scrollY>45||menu.classList.contains('open'));
+function toggleMenu(on){menu.classList.toggle('open',on);burger.setAttribute('aria-expanded',on);burger.textContent=on?'Закрыть':'Меню';head()}
+burger.onclick=()=>toggleMenu(!menu.classList.contains('open'));
+header.querySelectorAll('a').forEach(a=>a.onclick=()=>toggleMenu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+addEventListener('scroll',head,{passive:true});head();
+const bg=document.querySelector('.bg'),pause=document.querySelector('.pause'),clips=['/m/showreel-2026.mp4','/m/higgsfield-contest.mp4'];
+let index=0,stopped=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true;
+bg.muted=true;
+function displayPause(paused){pause.textContent=paused?'▶ Фон':'Ⅱ Пауза';pause.setAttribute('aria-label',paused?'Включить фоновое видео':'Приостановить фоновое видео')}
+function playBg(){if(!stopped&&visible&&!document.hidden)bg.play().catch(()=>displayPause(true));else bg.pause()}
+bg.onplay=()=>displayPause(false);bg.onpause=()=>displayPause(true);
+function nextClip(){index=1-index;bg.src=clips[index];bg.poster=clips[index].replace('.mp4','.jpg');playBg()}
+bg.onended=nextClip;
+bg.ontimeupdate=()=>{if(bg.currentTime>=14&&!bg.paused)nextClip()};
+pause.onclick=()=>{stopped=!bg.paused;playBg()};
+if(stopped){bg.autoplay=false;bg.pause();displayPause(true)}
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;playBg()}).observe(bg);
+document.addEventListener('visibilitychange',playBg);
+
+const films=[...document.querySelectorAll('.screen video')],tabs=[...document.querySelectorAll('.switch button')],start=document.querySelector('.play');
+let film=films[0];
+function reset(){film.controls=false;start.hidden=false;start.setAttribute('aria-label','Смотреть '+tabs[films.indexOf(film)].textContent)}
+reset();
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+if(films[i]===film)return;
+film.pause();film.hidden=true;film=films[i];film.hidden=false;reset();
+tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)))});
+start.onclick=()=>{start.hidden=true;film.controls=true;film.play().catch(()=>{film.controls=true})};
+films.forEach(f=>{f.onplay=()=>{bg.pause();f.controls=true;start.hidden=true};f.onended=()=>{if(f===film)reset()}});
+</script></body></html>
