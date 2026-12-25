@@ -87,6 +87,24 @@ section{padding:36px 0}h2{font-size:clamp(2rem,8vw,3rem);margin-bottom:24px}
 th,td{padding:10px 1px}thead th{font-size:clamp(.8rem,3.8vw,1.2rem)}tbody th{font-size:.83rem;line-height:1.36;overflow-wrap:anywhere}th:first-child{width:40%;padding-right:7px}th span{font-size:clamp(.8rem,3.8vw,1.2rem)}p,small,footer{font-size:.86rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.cards .rcOpen{color:var(--cream);font-size:.92rem;line-height:1.4;min-height:42px;text-decoration:underline;text-underline-offset:5px}
+.cards .rcOpen:hover,#rcCopy:hover{color:var(--red-text)}
+#receipt{box-sizing:border-box;width:min(460px,92vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;color:var(--cream);background:var(--ink);border:1px solid var(--line);border-top:3px solid var(--accent);padding:clamp(20px,5vw,36px);margin:auto;text-align:left}
+#receipt::backdrop{background:#000c}
+#receipt small{color:var(--red-text);font:14px var(--mono)}
+#receipt h2{margin:18px 0;font-size:clamp(26px,5vw,38px)}
+#receipt p{margin:12px 0;font-size:15px;line-height:1.45}
+#receipt [hidden],#rcFeedback:empty{display:none}
+#receipt .rcClose{position:absolute;top:8px;right:9px;font:30px Arial;width:44px;height:44px}
+#receipt .btn,#rcDirect,#rcCopy{width:100%;margin-top:12px;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center}
+#rcDirect,#rcCopy{font-size:15px}
+#rcCopy{border:1px solid var(--line)}
+#rcCode{display:block;font:700 clamp(26px,7vw,40px) var(--mono);letter-spacing:.04em}
+#rcMessage{background:#ffffff0b;padding:14px;user-select:all;white-space:pre-wrap}
+#receipt #rcFeedback{color:var(--cream);font-size:14px}
+#rcDirect.ready{background:var(--red);color:white;text-decoration:none}
+#rcSend:disabled{opacity:.6;cursor:progress}
 </style></head>
 <body>
 <header><a href="#main" aria-label="BRITNEY"><img src="logo.png" alt="BRITNEY. Школа нейрорежиссуры Альберта Закирова"></a>
@@ -141,7 +159,7 @@ th,td{padding:10px 1px}thead th{font-size:clamp(.8rem,3.8vw,1.2rem)}tbody th{fon
 <small>Подписки на нейросети оплачиваются отдельно.</small>
 </section>
 <section id="choose"><h2>Выберите формат</h2>
-<p style="margin-bottom:20px">До 31 декабря 2026 года скидка 5 000 ₽ на любой тариф. Для записи напишите Альберту название тарифа в Instagram.</p>
+<p style="margin-bottom:20px">До 31 декабря 2026 года скидка 5 000 ₽ на любой тариф. Напишите Альберту в Instagram через «Выбрать» или сначала получите номер заявки и отправьте его в директ.</p>
 <div class="cards">
 <article><h3>START<span>Самостоятельно</span></h3><div><del>25 000 ₽</del> <b>20 000 ₽</b></div><p>Проходите уроки в своём темпе без проверки работ. Получите сертификат о просмотре уроков.</p><a class="btn" href="https://www.instagram.com/albertzakirov/">Выбрать START</a></article>
 <article><h3>PRO<span>С проверкой</span></h3><div><del>30 000 ₽</del> <b>25 000 ₽</b></div><p>Получите обратную связь по работам, материалы для монтажа, гайды и доступ к сообществу выпускников.</p><a class="btn" href="https://www.instagram.com/albertzakirov/">Выбрать PRO</a></article>
@@ -241,5 +259,87 @@ films.forEach(f=>{f.onplay=()=>{bg.pause();f.controls=true;start.hidden=true};f.
   flush();
  },true);
  begin();
+})();
+</script><dialog id="receipt" aria-labelledby="receiptTitle">
+ <button class="rcClose" type="button" aria-label="Закрыть окно">×</button>
+ <small>BRITNEY / <span id="rcTier"></span></small>
+ <h2 id="receiptTitle">Заявка на курс</h2>
+ <div id="rcFirst">
+  <p>Получите номер и отправьте его Альберту в директ. Он увидит выбранный тариф и ответит вам в Instagram.</p>
+  <p>Сайт сохранит номер, тариф, источник перехода и время заявки. Имя и телефон не нужны. Место подтвердит Альберт.</p>
+  <button type="button" class="btn" id="rcSend">Получить номер</button>
+ </div>
+ <div id="rcDone" hidden>
+  <strong id="rcCode"></strong>
+  <p>Заявка в списке. Теперь отправьте сообщение Альберту в Instagram, чтобы он мог вам ответить.</p>
+  <p id="rcMessage"></p>
+  <button type="button" id="rcCopy">Скопировать сообщение</button>
+ </div>
+ <p role="status" id="rcFeedback"></p>
+ <a id="rcDirect" href="https://www.instagram.com/albertzakirov/" target="_blank" rel="noopener noreferrer">Написать напрямую в Instagram ↗</a>
+</dialog>
+<script>
+(()=>{
+ const modal=document.getElementById('receipt');
+ if(!modal?.showModal||!window.crypto?.randomUUID||!window.fetch)return;
+ const get=id=>document.getElementById('rc'+id);
+ const first=get('First'),done=get('Done'),send=get('Send'),direct=get('Direct'),feedback=get('Feedback');
+ const orders=new Map();
+ let order;
+ function draw(){
+  const {tier,code,busy}=order;
+  get('Tier').textContent=tier;
+  first.hidden=!!code;done.hidden=!code;
+  send.disabled=busy;send.textContent=busy?'Отправляем…':'Получить номер';
+  direct.classList.toggle('ready',!!code);
+  direct.textContent=code?'Открыть Instagram ↗':'Написать напрямую в Instagram ↗';
+  feedback.textContent=order.error||'';
+  if(code){
+   const number=code.slice(0,4)+'-'+code.slice(4);
+   get('Code').textContent=number;
+   get('Message').textContent='Альберт, привет! Хочу записаться на BRITNEY, тариф '+tier+'. Моя заявка № '+number+'. Подскажи, что дальше?';
+  }
+ }
+ modal.querySelector('.rcClose').onclick=()=>modal.close();
+ document.querySelectorAll('#choose article a.btn').forEach(a=>{
+  const tier=a.textContent.trim().split(/\s+/).pop().toUpperCase();
+  if(!['START','PRO','MENTOR'].includes(tier))return;
+  const b=document.createElement('button');b.type='button';b.className='rcOpen';b.textContent='Заявка по номеру';
+  b.setAttribute('aria-label','Заявка по номеру · '+tier);
+  b.onclick=()=>{
+   if(!orders.has(tier))orders.set(tier,{tier,nonce:crypto.randomUUID(),busy:false});
+   order=orders.get(tier);draw();modal.showModal();
+  };
+  a.after(b);
+ });
+ send.onclick=async()=>{
+  const current=order;if(current.busy||current.code)return;
+  current.busy=true;current.error='';draw();
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),11000);
+  try{
+   const result=await fetch('https://britney-events-az27.smokyroadrunner8.chatgpt.site/api/apply',{
+    method:'POST',credentials:'omit',referrerPolicy:'origin',signal:controller.signal,headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify({tier:current.tier,nonce:current.nonce,source:channel()})
+   });
+   if(!result.ok)throw Error();
+   const {code}=await result.json();
+   if(typeof code!=='string'||!/^[A-F0-9]{8}$/.test(code))throw Error();
+   current.code=code;
+  }catch{current.error='Не удалось получить номер. Повторите попытку или напишите Альберту напрямую.'}
+  finally{clearTimeout(timeout);current.busy=false;if(current===order){draw();if(modal.open&&current.code)get('Copy').focus()}}
+ };
+ get('Copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(get('Message').textContent);feedback.textContent='Скопировано. Вставьте сообщение в директ.'}
+  catch{feedback.textContent='Выделите текст выше и скопируйте вручную.'}
+ };
+ function channel(){
+  if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return 'direct';
+  const query=new URLSearchParams(location.search).get('utm_source')?.trim().toLowerCase();
+ let host='';try{host=new URL(document.referrer).hostname}catch{}
+ const source=query?(/^(ig|inst|insta|instagram|stories|instagram_stories)$/.test(query)?'instagram':/^(telegram|tg)$/.test(query)?'telegram':/^(vk|vkontakte)$/.test(query)?'vk':/^(google|yandex|bing)$/.test(query)?'search':'other'):
+ /(^|\.)instagram\.com$/.test(host)?'instagram':/(^|\.)(t\.me|telegram\.org)$/.test(host)?'telegram':/(^|\.)vk\.(com|ru)$/.test(host)?'vk':/(^|\.)(google|yandex|bing)\.[a-z.]+$/.test(host)?'search':!host||host===location.hostname?'direct':'other';
+ 
+  return source;
+ }
 })();
 </script></body></html>
