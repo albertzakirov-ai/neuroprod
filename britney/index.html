@@ -180,4 +180,66 @@ film.pause();film.hidden=true;film=films[i];film.hidden=false;reset();
 tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)))});
 start.onclick=()=>{start.hidden=true;film.controls=true;film.play().catch(()=>{film.controls=true})};
 films.forEach(f=>{f.onplay=()=>{bg.pause();f.controls=true;start.hidden=true};f.onended=()=>{if(f===film)reset()}});
+</script><script>
+(()=>{
+ if(location.origin!=='https://neuro-prod.ru'||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+ const query=new URLSearchParams(location.search).get('utm_source')?.trim().toLowerCase();
+ let host='';try{host=new URL(document.referrer).hostname}catch{}
+ const source=query?(/^(ig|inst|insta|instagram|stories|instagram_stories)$/.test(query)?'instagram':/^(telegram|tg)$/.test(query)?'telegram':/^(vk|vkontakte)$/.test(query)?'vk':/^(google|yandex|bing)$/.test(query)?'search':'other'):
+ /(^|\.)instagram\.com$/.test(host)?'instagram':/(^|\.)(t\.me|telegram\.org)$/.test(host)?'telegram':/(^|\.)vk\.(com|ru)$/.test(host)?'vk':/(^|\.)(google|yandex|bing)\.[a-z.]+$/.test(host)?'search':!host||host===location.hostname?'direct':'other';
+ const seen=new Set(),pending=new Set();
+ let scheduled;
+ function flush(){
+  clearTimeout(scheduled);
+  const events=[...pending];if(!events.length)return;
+  pending.clear();
+  fetch('https://britney-events-az27.smokyroadrunner8.chatgpt.site/api/hit',{method:'POST',credentials:'omit',referrerPolicy:'origin',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({source,events})}).catch(()=>{});
+ }
+ function record(...keys){
+  for(const key of keys)if(!seen.has(key)){seen.add(key);pending.add(key)}
+  if(pending.size){clearTimeout(scheduled);scheduled=setTimeout(flush,90)}
+ }
+ let started=false;
+ function begin(){
+  if(document.hidden||started)return;
+  started=true;record('visit');
+  const sections=['course','films','price','choose'].map(id=>document.getElementById(id)).filter(Boolean);
+  function visible(){
+   if(document.hidden)return;
+   for(const s of sections){
+    if(seen.has(s.id))continue;
+    const rect=s.getBoundingClientRect();
+    if(Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top)>=Math.min(120,rect.height/2)){
+     record(s.id);if(s.id==='price'||s.id==='choose')record('offers');
+    }
+   }
+  }
+  if(window.IntersectionObserver){
+   const observer=new IntersectionObserver(visible,{threshold:[0,0.05,0.15,0.25,0.5,1]});
+   sections.forEach(s=>observer.observe(s));
+  }
+  let frame=0;
+  addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;visible()})},{passive:true});
+  addEventListener('resize',visible);
+  document.addEventListener('visibilitychange',visible);visible();
+ }
+ document.addEventListener('visibilitychange',()=>document.hidden?flush():begin());
+ addEventListener('pagehide',flush);
+ for(const id of ['reel','contest']){
+  const video=document.getElementById(id);
+  video?.addEventListener('playing',()=>{if(!document.hidden&&!video.hidden)record(id)});
+  video?.addEventListener('ended',()=>{if(seen.has(id))record(id+'_end')});
+ }
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a');if(!a)return;
+  if(a.matches('#choose article a.btn')){
+   const plan=a.textContent.trim().split(/\s+/).pop().toLowerCase();
+   if(['start','pro','mentor'].includes(plan))record('choose','offers','cta',plan);
+  }else if(a.matches('a[href="#choose"]'))record('reserve');
+  else if(a.matches('a.btn[href="#price"]'))record('compare');
+  else if(a.matches('a[href$=".pdf"]'))record('pdf');
+  flush();
+ },true);
+ begin();
+})();
 </script></body></html>
