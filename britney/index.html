@@ -366,4 +366,17 @@ films.forEach(f=>{f.onplay=()=>{bg.pause();f.controls=true;start.hidden=true};f.
   return source;
  }
 })();
+</script><script>
+/* Payment QA only. Never expose the DEMO endpoint to public customers. */
+(()=>{
+ if(location.hostname!=='127.0.0.1'||new URLSearchParams(location.search).get('payment-demo')!=='1')return;
+ for(const a of document.querySelectorAll('#choose [data-tier]')){
+  const link=document.createElement('a');link.className='btn';
+  link.href='/?tier='+encodeURIComponent(a.dataset.tier);
+  link.textContent='Тестовая оплата · DEMO';link.style.marginTop='10px';
+  a.after(link);
+ }
+ const note=document.createElement('p');note.textContent='ТЕСТОВЫЙ РЕЖИМ · реальные платежи и рассрочка отключены.';
+ document.querySelector('#choose').prepend(note);
+})();
 </script></body></html>
