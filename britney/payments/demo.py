@@ -112,9 +112,9 @@ def cancel(oid):
         raise RuntimeError("Cancel mismatch")
     return result.get("Status","CHECK_STATE")
 
-def page(oid="", message=""):
+def page(oid="", message="", tier=""):
     esc=html.escape
-    options="".join(f'<option value="{t}">{t} — {a//100:,} ₽</option>' for t,a in CATALOG.items())
+    options="".join(f'<option value="{t}" {"selected" if t==tier else ""}>{t} — {a//100:,} ₽</option>' for t,a in CATALOG.items())
     row=order_get(oid) if oid else None
     detail=""
     if row:
@@ -125,7 +125,7 @@ def page(oid="", message=""):
                 detail+=f'<form method="post" action="/{action}"><input type="hidden" name="csrf" value="{CSRF}"><input type="hidden" name="order" value="{esc(oid)}"><button>{label}</button></form>'
     return f"""<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>BRITNEY / DEMO</title><style>body{{max-width:650px;margin:40px auto;padding:20px;background:#171414;color:#fff;font:17px system-ui}}button,select{{font:inherit;padding:12px;margin:8px 0}}a{{color:#ffa8a4}}p{{line-height:1.5}}</style>
-    <h1>BRITNEY / тест оплаты</h1><p>Только тестовые карты из кабинета банка. Реальная оплата, чеки, выдача доступа и рассрочка выключены. Тестовые цены; PRO требует сверки.</p>
+    <p><a href="/britney/?payment-demo=1">← К тестовой странице BRITNEY</a></p><h1>BRITNEY / тест оплаты</h1><p>Только тестовые карты из кабинета банка. Реальная оплата, чеки, выдача доступа и рассрочка выключены. Тестовые цены; PRO требует сверки.</p>
     <form method="post" action="/init"><input type="hidden" name="csrf" value="{CSRF}"><label>Тариф <select name="tier">{options}</select></label><br><button>Создать тестовый платёж</button></form>
     <p role="status">{esc(message)}</p>{detail}</html>"""
 
@@ -141,9 +141,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid_host(): return self.send_html("Forbidden",403)
         u=urllib.parse.urlsplit(self.path)
+        if u.path=="/britney/":
+            return self.send_html((Path(__file__).resolve().parent.parent/"index.html").read_text(encoding="utf-8"))
         if u.path!="/": return self.send_html("Not found",404)
-        oid=urllib.parse.parse_qs(u.query).get("order",[""])[0]
-        return self.send_html(page(oid))
+        q=urllib.parse.parse_qs(u.query)
+        oid=q.get("order",[""])[0]
+        return self.send_html(page(oid,tier=q.get("tier",[""])[0]))
     def do_POST(self):
         if not self.valid_host() or self.headers.get("Origin")!=ORIGIN:
             return self.send_html("Forbidden",403)
