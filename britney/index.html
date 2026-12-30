@@ -8,7 +8,9 @@
 <meta property="og:description" content="4 недели · минимум 4 ролика · старт 30–31 января 2027. Курс Альберта Закирова.">
 <meta property="og:image" content="https://neuro-prod.ru/m/showreel-2026.jpg">
 <meta name="theme-color" content="#161513">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Oswald:wght@600;700&amp;display=swap">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; font-src 'self' data:; form-action 'none'; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="/britney/oswald.css">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#161513;--cream:#f3e5ce;--soft:#cdc0ad;--red:#b20000;--accent:#e32222;--red-text:#ff5858;--red-panel:#311919;--line:#f6ead633;--heading:'Oswald','Arial Narrow',Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--side:max(16px,calc((100vw - 1540px)/2))}
@@ -133,6 +135,7 @@ body:has(#receipt[open]){overflow:hidden}
 #checkout .btn:disabled{background:#49443f;color:#e3dcd3;cursor:default}
 #checkout a{text-decoration:underline}
 body:has(#checkout[open]){overflow:hidden}
+#receipt a:not(#rcDirect),#checkout a{color:var(--cream);text-decoration:underline;text-underline-offset:3px}#rcDirect.ready{border-radius:8px;font-weight:bold}#rcDirect:focus-visible{outline:2px solid white;outline-offset:3px}#receipt #rcInfo{overflow-wrap:anywhere}#receipt #rcCopy{font:inherit;color:inherit;cursor:pointer}
 </style></head>
 <body>
 <header><a href="#main" aria-label="BRITNEY"><img src="logo.png" alt="BRITNEY. Школа нейрорежиссуры Альберта Закирова"></a>
@@ -188,13 +191,13 @@ body:has(#checkout[open]){overflow:hidden}
 <small>Подписки на нейросети оплачиваются отдельно.</small>
 </section>
 <section id="choose"><h2>Выберите формат</h2>
-<p style="margin-bottom:20px"><span id="discount27">По 31 декабря 2026 года включительно скидка 5 000 ₽ на любой тариф. </span>Старт курса 30–31 января 2027 года. Сначала оставьте заявку. Если Альберт уже подтвердил ваше место и условия обучения, выберите «Оплатить» в своём тарифе.</p>
+<p style="margin-bottom:20px"><span id="discount27">По 31 декабря 2026 года включительно скидка 5 000 ₽ на любой тариф. </span>Старт курса 30–31 января 2027 года. Для записи отправьте письмо с выбранным тарифом. Если Альберт уже подтвердил ваше место и условия обучения, выберите «Оплатить» в своём тарифе.</p>
 <div class="cards">
 <article><h3>START<span>Самостоятельно</span></h3><div class="rcPrice"><del aria-label="Полная цена 25 000 ₽">25 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 20 000 ₽">20 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 3 месяца</span></div><p>Проходите уроки в своём темпе без проверки работ. Получите сертификат о просмотре уроков.</p><a class="btn rcApply" data-tier="START" aria-label="Записаться на курс · START" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20START">Записаться на курс</a><button type="button" class="payOpen" data-plan="START" data-url="https://paylink.tbank-online.com/1730cd00-de39-4406-b797-b32d2058d76f" aria-haspopup="dialog" aria-label="Оплатить START за 20 000 ₽" hidden>Оплатить 20 000 ₽</button></article>
 <article><h3>PRO<span>С проверкой</span></h3><div class="rcPrice"><del aria-label="Полная цена 32 000 ₽">32 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 27 000 ₽">27 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 5 месяцев</span></div><p>Получите обратную связь по работам, материалы для монтажа, гайды и доступ к сообществу выпускников.</p><a class="btn rcApply" data-tier="PRO" aria-label="Записаться на курс · PRO" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20PRO">Записаться на курс</a><button type="button" class="payOpen" data-plan="PRO" data-url="https://paylink.tbank-online.com/7c974d84-1166-4f2a-b2e9-4a783bdffda8" aria-haspopup="dialog" aria-label="Оплатить PRO за 27 000 ₽" hidden>Оплатить 27 000 ₽</button></article>
 <article><h3>MENTOR<span>С Альбертом</span><em>Всего 10 мест</em></h3><div class="rcPrice"><del aria-label="Полная цена 40 000 ₽">40 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 35 000 ₽">35 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 7 месяцев</span></div><p>Всё из PRO, личная обратная связь от Альберта Закирова и два созвона с ним.</p><a class="btn rcApply" data-tier="MENTOR" aria-label="Записаться на курс · MENTOR" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20MENTOR">Записаться на курс</a><button type="button" class="payOpen" data-plan="MENTOR" data-url="https://paylink.tbank-online.com/dd474dde-2bdf-42bb-9c24-e39497d7ab0a" aria-haspopup="dialog" aria-label="Оплатить MENTOR за 35 000 ₽" hidden>Оплатить 35 000 ₽</button></article>
 </div></section></main>
-<footer style="flex-wrap:wrap"><a href="/rekvizity/">Контакты и реквизиты</a><a href="/terms/">Условия и возврат</a><a href="mailto:Albert_z_m@mail.ru">Albert_z_m@mail.ru</a><a href="https://www.instagram.com/albertzakirov/">@albertzakirov</a><a href="BRITNEY_compact.pdf?v=f9c56bcd" download>Скачать программу в PDF</a></footer>
+<footer style="flex-wrap:wrap"><a href="/privacy/">Политика обработки данных</a><a href="/rekvizity/">Контакты и реквизиты</a><a href="/terms/">Условия и возврат</a><a href="mailto:Albert_z_m@mail.ru">Albert_z_m@mail.ru</a><a href="https://www.instagram.com/albertzakirov/">@albertzakirov</a><a href="BRITNEY_compact.pdf?v=f9c56bcd" download>Скачать программу в PDF</a></footer>
 <script>
 const header=document.querySelector('header'),menu=document.querySelector('#menu'),burger=document.querySelector('.toggle');
 const head=()=>header.classList.toggle('solid',scrollY>45||menu.classList.contains('open'));
@@ -227,162 +230,45 @@ film.pause();film.hidden=true;film=films[i];film.hidden=false;reset();
 tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)))});
 start.onclick=()=>{start.hidden=true;film.controls=true;film.play().catch(()=>{film.controls=true})};
 films.forEach(f=>{f.onplay=()=>{bg.pause();f.controls=true;start.hidden=true};f.onended=()=>{if(f===film)reset()}});
-</script><script>
-(()=>{
- if(location.origin!=='https://neuro-prod.ru'||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
- const query=new URLSearchParams(location.search).get('utm_source')?.trim().toLowerCase();
- let host='';try{host=new URL(document.referrer).hostname}catch{}
- const source=query?(/^(ig|inst|insta|instagram|stories|instagram_stories)$/.test(query)?'instagram':/^(telegram|tg)$/.test(query)?'telegram':/^(vk|vkontakte)$/.test(query)?'vk':/^(google|yandex|bing)$/.test(query)?'search':'other'):
- /(^|\.)instagram\.com$/.test(host)?'instagram':/(^|\.)(t\.me|telegram\.org)$/.test(host)?'telegram':/(^|\.)vk\.(com|ru)$/.test(host)?'vk':/(^|\.)(google|yandex|bing)\.[a-z.]+$/.test(host)?'search':!host||host===location.hostname?'direct':'other';
- const seen=new Set(),pending=new Set();
- let scheduled;
- function flush(){
-  clearTimeout(scheduled);
-  const events=[...pending];if(!events.length)return;
-  pending.clear();
-  fetch('https://britney-events-az27.smokyroadrunner8.chatgpt.site/api/hit',{method:'POST',credentials:'omit',referrerPolicy:'origin',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({source,events})}).catch(()=>{});
- }
- function record(...keys){
-  for(const key of keys)if(!seen.has(key)){seen.add(key);pending.add(key)}
-  if(pending.size){clearTimeout(scheduled);scheduled=setTimeout(flush,90)}
- }
- let started=false;
- function begin(){
-  if(document.hidden||started)return;
-  started=true;record('visit');
-  const sections=['course','films','price','choose'].map(id=>document.getElementById(id)).filter(Boolean);
-  function visible(){
-   if(document.hidden)return;
-   for(const s of sections){
-    if(seen.has(s.id))continue;
-    const rect=s.getBoundingClientRect();
-    if(Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top)>=Math.min(120,rect.height/2)){
-     record(s.id);if(s.id==='price'||s.id==='choose')record('offers');
-    }
-   }
-  }
-  if(window.IntersectionObserver){
-   const observer=new IntersectionObserver(visible,{threshold:[0,0.05,0.15,0.25,0.5,1]});
-   sections.forEach(s=>observer.observe(s));
-  }
-  let frame=0;
-  addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;visible()})},{passive:true});
-  addEventListener('resize',visible);
-  document.addEventListener('visibilitychange',visible);visible();
- }
- document.addEventListener('visibilitychange',()=>document.hidden?flush():begin());
- addEventListener('pagehide',flush);
- for(const id of ['reel','contest']){
-  const video=document.getElementById(id);
-  video?.addEventListener('playing',()=>{if(!document.hidden&&!video.hidden)record(id)});
-  video?.addEventListener('ended',()=>{if(seen.has(id))record(id+'_end')});
- }
- document.addEventListener('click',e=>{
-  const a=e.target.closest('a');if(!a)return;
-  if(a.matches('#choose article [data-tier]')){
-   const plan=a.dataset.tier.toLowerCase();
-   if(['start','pro','mentor'].includes(plan))record('choose','offers','cta',plan);
-  }else if(a.matches('a[href="#choose"]'))record('reserve');
-  else if(a.matches('a.btn[href="#price"]'))record('compare');
-  else if(a.matches('a[href$=".pdf"]'))record('pdf');
-  flush();
- },true);
- begin();
-})();
-</script><dialog id="receipt" aria-labelledby="receiptTitle" aria-describedby="rcSummary">
- <button class="rcClose" type="button" aria-label="Закрыть окно">×</button>
- <small>BRITNEY / <span id="rcTier"></span></small>
- <h2 id="receiptTitle">Заявка на курс</h2>
- <div id="rcFirst">
-  <div id="rcPrice" class="rcPrice"></div>
-  <p id="rcSummary">Сначала получите номер заявки. Затем отправьте его Альберту по почте, чтобы он мог ответить. Форма не передаёт ваши контакты.</p>
-  <button type="button" class="btn" id="rcSend">Отправить заявку</button>
-  <p id="rcInfo">Сайт сохранит номер заявки, тариф, источник перехода и время. Место подтвердит Альберт в переписке.</p>
- </div>
- <div id="rcDone" hidden>
-  <p id="rcNext">Остался один шаг. Отправьте письмо на <b>Albert_z_m@mail.ru</b>. Мы уже подготовили текст с номером заявки.</p>
-  <p id="rcMessage"></p>
-  <button type="button" id="rcCopy">Скопировать сообщение</button>
- </div>
- <p role="status" id="rcFeedback"></p>
- <a id="rcDirect" hidden href="mailto:Albert_z_m@mail.ru">Написать Альберту ↗</a>
+</script>
+<dialog id="receipt" aria-labelledby="receiptTitle" aria-describedby="rcSummary">
+<button class="rcClose" type="button" aria-label="Закрыть окно">×</button>
+<small>BRITNEY / <span id="rcTier"></span></small>
+<h2 id="receiptTitle">Запись по почте</h2>
+<div id="rcPrice" class="rcPrice"></div>
+<p id="rcSummary">Отправьте письмо Альберту. Он ответит на ваш адрес и подтвердит место до оплаты.</p>
+<p id="rcInfo">Для записи нужны ваш адрес почты и тариф. <a href="/privacy/" target="_blank" rel="noopener">Как используются данные</a></p>
+<a id="rcDirect" class="ready" href="mailto:Albert_z_m@mail.ru">Открыть письмо ↗</a>
+<p>Если почта не открылась, напишите на <b>Albert_z_m@mail.ru</b></p>
+<p id="rcMessage"></p>
+<button type="button" id="rcCopy">Скопировать текст</button>
+<p role="status" id="rcFeedback"></p>
 </dialog>
 <script>
 (()=>{
- const modal=document.getElementById('receipt');
- if(!modal?.showModal||!window.crypto?.getRandomValues||!window.fetch||!window.AbortController)return;
- const get=id=>document.getElementById('rc'+id);
- const first=get('First'),done=get('Done'),send=get('Send'),direct=get('Direct'),feedback=get('Feedback');
- const orders=new Map();
- let order;
- function uuid(){
-  if(crypto.randomUUID)return crypto.randomUUID();
-  const bytes=crypto.getRandomValues(new Uint8Array(16));
-  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
-  return Array.from(bytes,(b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('');
- }
- function draw(){
-  const {tier,code,busy,error}=order;
-  get('Tier').textContent=tier;
-  document.getElementById('receiptTitle').textContent=code?'Заявка отправлена':'Заявка на курс';
-  modal.setAttribute('aria-describedby',code?'rcNext':'rcSummary');
-  first.hidden=!!code;done.hidden=!code;
-  send.disabled=busy;send.textContent=busy?'Отправляем…':error?'Повторить отправку':'Отправить заявку';
-  direct.hidden=!code&&!error;
-  direct.classList.toggle('ready',!!code);
-  direct.textContent=code?'Открыть письмо ↗':'Написать Альберту ↗';
-  feedback.textContent=error||'';
-  if(code){
-   const number=code.slice(0,4)+'-'+code.slice(4);
-   get('Message').textContent='Альберт, привет! Хочу записаться на BRITNEY, тариф '+tier+'. Моя заявка № '+number+'. Что дальше?';
-  }
-  const body=code?get('Message').textContent:'Альберт, хочу записаться на BRITNEY, тариф '+tier+'. Номер заявки не появился.';
-  direct.href='mailto:Albert_z_m@mail.ru?subject='+encodeURIComponent('BRITNEY · '+tier)+'&body='+encodeURIComponent(body);
- }
- modal.querySelector('.rcClose').onclick=()=>modal.close();
- document.querySelectorAll('#choose [data-tier]').forEach(a=>{
-  const tier=a.dataset.tier;
-  if(!['START','PRO','MENTOR'].includes(tier))return;
-  a.setAttribute('aria-haspopup','dialog');a.setAttribute('role','button');
-  a.onkeydown=e=>{if(e.key===' '){e.preventDefault();a.click()}};
-  a.onclick=e=>{
-   e.preventDefault();
-   if(!orders.has(tier))orders.set(tier,{tier,nonce:uuid(),busy:false});
-   order=orders.get(tier);
-   get('Price').replaceChildren(...Array.from(a.closest('article').querySelector('.rcPrice').children,n=>n.cloneNode(true)));
-   draw();modal.showModal();modal.scrollTop=0;
-   if(!order.busy)(order.code?get('Copy'):send).focus({preventScroll:true});
-  };
- });
- send.onclick=async()=>{
-  const current=order;if(current.busy||current.code)return;
-  current.busy=true;current.error='';draw();
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),11000);
-  try{
-   const result=await fetch('https://britney-events-az27.smokyroadrunner8.chatgpt.site/api/apply',{
-    method:'POST',credentials:'omit',referrerPolicy:'origin',signal:controller.signal,headers:{'Content-Type':'text/plain'},
-    body:JSON.stringify({tier:current.tier,nonce:current.nonce,source:channel()})
-   });
-   if(!result.ok)throw Error();
-   const {code}=await result.json();
-   if(typeof code!=='string'||!/^[A-F0-9]{8}$/.test(code))throw Error();
-   current.code=code;
-  }catch{current.error='Не удалось подтвердить отправку. Повторите попытку или напишите на Albert_z_m@mail.ru и укажите тариф.'}
-  finally{clearTimeout(timeout);current.busy=false;if(current===order){draw();if(modal.open){modal.scrollTop=0;(current.code?get('Copy'):send).focus({preventScroll:true})}}}
+const modal=document.getElementById('receipt');
+if(!modal?.showModal)return;
+const get=id=>document.getElementById('rc'+id);
+modal.querySelector('.rcClose').onclick=()=>modal.close();
+for(const a of document.querySelectorAll('#choose .rcApply')){
+ const tier=a.dataset.tier;
+ a.setAttribute('aria-haspopup','dialog');a.setAttribute('role','button');
+ a.onkeydown=e=>{if(e.key===' '){e.preventDefault();a.click()}};
+ a.onclick=e=>{
+ e.preventDefault();
+ get('Tier').textContent=tier;
+ get('Price').replaceChildren(...Array.from(a.closest('article').querySelector('.rcPrice').children,n=>n.cloneNode(true)));
+ const body='Альберт, здравствуйте! Хочу записаться на курс BRITNEY, тариф '+tier+'. Подтвердите, пожалуйста, наличие места, стоимость и даты доступа.';
+ get('Message').textContent=body;
+ get('Feedback').textContent='';
+ get('Direct').href='mailto:Albert_z_m@mail.ru?subject='+encodeURIComponent('BRITNEY · '+tier)+'&body='+encodeURIComponent(body);
+ modal.showModal();modal.scrollTop=0;get('Direct').focus({preventScroll:true});
  };
- get('Copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(get('Message').textContent);feedback.textContent='Скопировано. Вставьте текст в письмо.'}
-  catch{feedback.textContent='Выделите текст выше и скопируйте вручную.'}
- };
- function channel(){
-  if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return 'direct';
-  const query=new URLSearchParams(location.search).get('utm_source')?.trim().toLowerCase();
- let host='';try{host=new URL(document.referrer).hostname}catch{}
- const source=query?(/^(ig|inst|insta|instagram|stories|instagram_stories)$/.test(query)?'instagram':/^(telegram|tg)$/.test(query)?'telegram':/^(vk|vkontakte)$/.test(query)?'vk':/^(google|yandex|bing)$/.test(query)?'search':'other'):
- /(^|\.)instagram\.com$/.test(host)?'instagram':/(^|\.)(t\.me|telegram\.org)$/.test(host)?'telegram':/(^|\.)vk\.(com|ru)$/.test(host)?'vk':/(^|\.)(google|yandex|bing)\.[a-z.]+$/.test(host)?'search':!host||host===location.hostname?'direct':'other';
- 
-  return source;
- }
+}
+get('Copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(get('Message').textContent);get('Feedback').textContent='Текст скопирован. Вставьте его в письмо и отправьте.'}
+ catch{get('Feedback').textContent='Выделите текст выше и скопируйте вручную.'}
+};
 })();
 </script><dialog id="checkout" aria-labelledby="payTitle" aria-describedby="payAccess payNote">
  <button class="dismiss" type="button" aria-label="Закрыть окно оплаты">×</button>
@@ -391,7 +277,7 @@ films.forEach(f=>{f.onplay=()=>{bg.pause();f.controls=true;start.hidden=true};f.
  <p id="payAccess"></p>
  <p>Старт курса 30–31 января 2027 года</p>
  <p id="payNote">Укажите в Т-Банке почту для чека. Если деньги списались, а страница не открылась, не платите повторно. Напишите на Albert_z_m@mail.ru. Альберт проверит оплату и пришлёт доступ в согласованный срок.</p>
- <p><a href="/terms/" target="_blank" rel="noopener">Условия обучения и возврата ↗</a></p>
+ <p><a href="/terms/" target="_blank" rel="noopener">Условия обучения и возврата ↗</a> · <a href="/privacy/" target="_blank" rel="noopener">Обработка данных ↗</a></p>
  <form>
   <label><input type="checkbox" required autocomplete="off"><span>Альберт подтвердил моё место. Мы согласовали даты, стоимость и условия доступа к урокам.</span></label>
   <button type="submit" class="btn" disabled>Перейти к оплате в Т-Банке</button>
