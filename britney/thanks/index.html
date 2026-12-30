@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Подтверждение оплаты онлайн-курса BRITNEY.">
+  <meta name="theme-color" content="#161513">
+  <meta name="color-scheme" content="dark light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://dbndcyncbzyfqajofagb.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Подтверждение оплаты — BRITNEY</title>
+  <link rel="stylesheet" href="../oswald.css">
+  <style>
+    :root {
+      --ink: #161513;
+      --cream: #f3e5ce;
+      --red: #b20000;
+      --accent: #e32222;
+      --muted: #cdc0ad;
+      --heading: "Oswald", "Arial Narrow", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background: var(--ink);
+      color: var(--cream);
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    .status-title { font-size: clamp(2rem, 6vw, 3.5rem); }
+    .status-message { font-size: 1.125rem; line-height: 1.6; margin: 0 0 1rem; }
+    .status-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.75rem; align-items: center; }
+    .status-actions a { color: inherit; font-size: 1rem; text-underline-offset: .2em; }
+    .retry { background: var(--red); color: white; border: 0; padding: .9rem 1.2rem; font: 600 1rem/1.4 Arial, sans-serif; cursor: pointer; }
+    .retry:disabled { cursor: progress; opacity: .65; }
+    .retry:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+    .page {
+      width: min(100%, 52rem);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: clamp(1rem, 4vw, 2.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .logo {
+      display: block;
+      width: 11rem;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .preview-note {
+      margin: 0;
+      color: var(--muted);
+      font: 400 0.875rem/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+
+    .welcome {
+      padding: clamp(1.5rem, 6vw, 3.75rem);
+      border-top: 0.375rem solid var(--accent);
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+      font: 700 clamp(2.125rem, 8.5vw, 5.75rem)/1.08 var(--heading);
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+    }
+
+    h1 span { color: var(--red); }
+
+    .intro {
+      max-width: 27ch;
+      margin: 0 0 2rem;
+      font-size: clamp(1.375rem, 3.4vw, 1.875rem);
+      font-weight: 700;
+      line-height: 1.35;
+      text-wrap: balance;
+    }
+
+    .message {
+      max-width: 48ch;
+      font-size: 1.125rem;
+      line-height: 1.65;
+    }
+
+    .message p { margin: 0 0 1rem; }
+    .message p:last-child { margin-bottom: 0; }
+
+    .closing {
+      max-width: 48ch;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #1615132b;
+    }
+
+    .see-you {
+      margin: 0 0 1.5rem;
+      color: var(--red);
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .signature { margin: 0; }
+
+    .signature strong {
+      display: block;
+      font: 700 1.5rem/1.2 var(--heading);
+      letter-spacing: 0.03em;
+    }
+
+    .signature span {
+      display: block;
+      margin-top: 0.375rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 400px) {
+      .page { padding: 1rem; }
+      .masthead { margin-bottom: 1rem; }
+      .logo { width: 9rem; }
+      .welcome { padding: 1.5rem; }
+      .intro { margin-bottom: 1.5rem; }
+      .message { font-size: 1rem; }
+      .closing { margin-top: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <img class="logo" src="../logo.png" width="176" height="76" alt="BRITNEY">
+
+    </header>
+
+    <main id="pending" class="welcome" aria-live="polite" aria-atomic="true">
+      <h1 id="status-title" class="status-title">Проверяем оплату</h1>
+      <p id="status-message" class="status-message">Ожидаем подтверждение от банка. Обычно это занимает несколько секунд.</p>
+      <p class="status-message">Если деньги уже списались, повторно оплачивать не нужно.</p>
+      <div class="status-actions">
+        <button id="retry" class="retry" type="button" hidden>Проверить ещё раз</button>
+        <a href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20%E2%80%94%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D0%BF%D0%BE%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D0%B5">Связаться с нами</a>
+        <a href="../">На сайт BRITNEY</a>
+      </div>
+      <noscript><p class="status-message">Для проверки оплаты включите JavaScript или напишите нам.</p></noscript>
+    </main>
+    <main id="confirmed" class="welcome" hidden tabindex="-1">
+      <h1>Поздравляем<span>!</span></h1>
+      <p class="intro">Вы в первом потоке онлайн-курса BRITNEY.</p>
+
+      <div class="message">
+        <p>Спасибо за доверие.</p>
+        <p>Впереди — практика, работа с нейросетями и создание собственных видео. Будем учиться превращать идеи в готовые работы.</p>
+      </div>
+
+      <footer class="closing">
+        <p class="see-you">До встречи на обучении!</p>
+        <p class="signature"><strong>Альберт Закиров</strong></p>
+      </footer>
+    </main>
+  </div>
+  <script src="./status.js" defer></script>
+</body>
+</html>
