@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://neuro-prod.ru/m/showreel-2026.jpg">
 <meta name="theme-color" content="#161513">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-+L+/4jJ89Mdb9pwPoXEjb7ivVflRzBF7itPAtA315xQ=' 'sha256-RuTLS3O3O9VFTT9uvU2/ivrzxW4pvOSldyBaPYDgEFA=' 'sha256-HfHI3Y+8mqVexrkt6V1WsSIhTy7/j3uxvV3v69jcsI0='; connect-src 'none'; font-src 'self' data:; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-+L+/4jJ89Mdb9pwPoXEjb7ivVflRzBF7itPAtA315xQ=' 'sha256-L7QqEJ/iHfN/XVddZIRJCOhtaNBLQ7GwUu0o3tZen54=' 'sha256-xdlHox41U1DMSK+LoxpO/nYBdfMhYwCOvhw+tslcTZA='; connect-src 'none'; font-src 'self' data:; form-action 'none'; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/britney/oswald.css">
 <style>
 *{box-sizing:border-box}
@@ -121,20 +121,11 @@ th,td{padding:10px 1px}thead th{font-size:clamp(.8rem,3.8vw,1.2rem)}tbody th{fon
 #receipt #rcMessage{color:var(--cream);font-size:15px}
 body:has(#receipt[open]){overflow:hidden}
  
-.cards .payOpen{width:100%;min-height:48px;border:1px solid #f3e5ce88;color:var(--cream);font:600 16px var(--heading);letter-spacing:.04em}
-.cards .payOpen:hover{background:var(--cream);color:var(--ink)}
-#checkout{width:min(450px,92vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:clamp(20px,5vw,32px);border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--ink);color:var(--cream);text-align:left}
-#checkout::backdrop{background:#000c}
-#checkout small{font:14px var(--mono);color:var(--red-text)}
-#checkout h2{margin:18px 0 6px;font-size:clamp(28px,5vw,38px)}
-#checkout p{font-size:15px;line-height:1.45;margin:10px 0;color:var(--soft)}
-#checkout .dismiss{position:absolute;right:8px;top:6px;width:44px;height:44px;font:30px Arial}
-#checkout label{display:flex;align-items:flex-start;gap:12px;padding:18px 0;border-top:1px solid var(--line);margin-top:18px;font-size:15px;line-height:1.45;cursor:pointer}
-#checkout input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--red)}
-#checkout .btn{width:100%;font-size:16px;letter-spacing:.03em}
-#checkout .btn:disabled{background:#49443f;color:#e3dcd3;cursor:default}
-#checkout a{text-decoration:underline}
-body:has(#checkout[open]){overflow:hidden}
+.cards .payOpen{display:flex;width:100%;margin-top:auto;min-height:54px;padding:14px 6px;font-size:clamp(16px,1.3vw,20px);letter-spacing:.03em}
+.cards .rcApply{margin:0 auto;width:auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:normal;padding:4px 14px;font:15px var(--mono);color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+.cards .rcApply:hover,.purchase a:hover{color:var(--red-text)}
+.purchase{font-size:15px;line-height:1.55;margin:0 0 20px;color:var(--soft)}
+.purchase a{text-decoration:underline;text-underline-offset:3px;color:var(--cream)}
 #receipt a:not(#rcDirect),#checkout a{color:var(--cream);text-decoration:underline;text-underline-offset:3px}#rcDirect.ready{border-radius:8px;font-weight:bold}#rcDirect:focus-visible{outline:2px solid white;outline-offset:3px}#receipt #rcInfo{overflow-wrap:anywhere}#receipt #rcCopy{font:inherit;color:inherit;cursor:pointer}
 #author{display:grid;grid-template-columns:36% minmax(0,1fr);gap:24px 3%}
 #author h2{font-size:clamp(2rem,4vw,4rem);margin:14px 0 16px}
@@ -149,7 +140,7 @@ body:has(#checkout[open]){overflow:hidden}
 <body>
 <header><a href="#main" aria-label="BRITNEY"><img src="logo.png" alt="BRITNEY. Школа нейрорежиссуры Альберта Закирова"></a>
 <nav id="menu"><a href="#course">Программа</a><a href="#films">Работы</a><a href="#price">Тарифы</a><a href="BRITNEY_compact.pdf?v=f9c56bcd">PDF</a></nav>
-<div class="actions"><a class="btn" href="#choose">Записаться</a><button type="button" class="toggle" aria-expanded="false" aria-controls="menu">Меню</button></div></header>
+<div class="actions"><a class="btn" href="#choose">Выбрать тариф</a><button type="button" class="toggle" aria-expanded="false" aria-controls="menu">Меню</button></div></header>
 <main id="main"><div class="hero">
 <video class="bg" autoplay playsinline muted aria-hidden="true" poster="/m/showreel-2026.jpg" src="/m/showreel-2026.mp4"></video>
 <button class="pause" type="button" aria-label="Приостановить фоновое видео">Ⅱ Пауза</button>
@@ -200,11 +191,12 @@ body:has(#checkout[open]){overflow:hidden}
 <small>Подписки на нейросети оплачиваются отдельно.</small>
 </section>
 <section id="choose"><h2>Выберите формат</h2>
-<p style="margin-bottom:20px"><span id="discount27">По 31 декабря 2026 года включительно скидка 5 000 ₽ на любой тариф. </span>Старт курса 30–31 января 2027 года. Для записи отправьте письмо с выбранным тарифом. Если Альберт уже подтвердил ваше место и условия обучения, выберите «Оплатить» в своём тарифе.</p>
+<p style="margin-bottom:20px"><span id="discount27">По 31 декабря 2026 года включительно скидка 5 000 ₽ на любой тариф. </span>Старт курса 30–31 января 2027 года. Выберите тариф и оплатите его в ЮKассе. Укажите свою почту для чека и приглашения в кабинет.</p>
+<p class="purchase">Оплачивая курс, вы принимаете <a href="/terms/#order" target="_blank" rel="noopener">условия оферты и возврата</a>. <a href="/privacy/" target="_blank" rel="noopener">Обработка данных</a></p>
 <div class="cards">
-<article><h3>START<span>Самостоятельно</span></h3><div class="rcPrice"><del aria-label="Полная цена 25 000 ₽">25 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 20 000 ₽">20 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 3 месяца</span></div><p>Проходите уроки в своём темпе без проверки работ. Получите сертификат о просмотре уроков.</p><a class="btn rcApply" data-tier="START" aria-label="Записаться на курс · START" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20START">Записаться на курс</a><button type="button" class="payOpen" data-plan="START" aria-haspopup="dialog" aria-label="Оплатить START за 20 000 ₽" hidden>Оплатить 20 000 ₽</button></article>
-<article><h3>PRO<span>С проверкой</span></h3><div class="rcPrice"><del aria-label="Полная цена 32 000 ₽">32 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 27 000 ₽">27 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 5 месяцев</span></div><p>Получите обратную связь по работам, материалы для монтажа, гайды и доступ к сообществу выпускников.</p><a class="btn rcApply" data-tier="PRO" aria-label="Записаться на курс · PRO" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20PRO">Записаться на курс</a><button type="button" class="payOpen" data-plan="PRO" aria-haspopup="dialog" aria-label="Оплатить PRO за 27 000 ₽" hidden>Оплатить 27 000 ₽</button></article>
-<article><h3>MENTOR<span>С Альбертом</span><em>Всего 10 мест</em></h3><div class="rcPrice"><del aria-label="Полная цена 40 000 ₽">40 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 35 000 ₽">35 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 7 месяцев</span></div><p>Всё из PRO, личная обратная связь от Альберта Закирова и два созвона с ним.</p><a class="btn rcApply" data-tier="MENTOR" aria-label="Записаться на курс · MENTOR" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20MENTOR">Записаться на курс</a><button type="button" class="payOpen" data-plan="MENTOR" aria-haspopup="dialog" aria-label="Оплатить MENTOR за 35 000 ₽" hidden>Оплатить 35 000 ₽</button></article>
+<article><h3>START<span>Самостоятельно</span></h3><div class="rcPrice"><del aria-label="Полная цена 25 000 ₽">25 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 20 000 ₽">20 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 3 месяца</span></div><p>Проходите уроки в своём темпе без проверки работ. Получите сертификат о просмотре уроков.</p><a class="btn payOpen" data-plan="START" rel="noreferrer" aria-label="Оплатить START в ЮKассе">Оплатить 20 000 ₽</a><a class="rcApply" data-tier="START" aria-label="Узнать о тарифе START" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20START">Узнать</a></article>
+<article><h3>PRO<span>С проверкой</span></h3><div class="rcPrice"><del aria-label="Полная цена 32 000 ₽">32 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 27 000 ₽">27 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 5 месяцев</span></div><p>Получите обратную связь по работам, материалы для монтажа, гайды и доступ к сообществу выпускников.</p><a class="btn payOpen" data-plan="PRO" rel="noreferrer" aria-label="Оплатить PRO в ЮKассе">Оплатить 27 000 ₽</a><a class="rcApply" data-tier="PRO" aria-label="Узнать о тарифе PRO" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20PRO">Узнать</a></article>
+<article><h3>MENTOR<span>С Альбертом</span><em>Всего 10 мест</em></h3><div class="rcPrice"><del aria-label="Полная цена 40 000 ₽">40 000 ₽</del><mark>−5 000 ₽</mark><b aria-label="Со скидкой 35 000 ₽">35 000 ₽</b><span style="font-size:1rem;font-weight:600;line-height:1.35">Доступ к урокам на 7 месяцев</span></div><p>Всё из PRO, личная обратная связь от Альберта Закирова и два созвона с ним.</p><a class="btn payOpen" data-plan="MENTOR" rel="noreferrer" aria-label="Оплатить MENTOR в ЮKассе">Оплатить 35 000 ₽</a><a class="rcApply" data-tier="MENTOR" aria-label="Узнать о тарифе MENTOR" href="mailto:Albert_z_m@mail.ru?subject=BRITNEY%20MENTOR">Узнать</a></article>
 </div></section>
 <section id="author" aria-labelledby="authorName">
 <div><span class="tag">Автор курса</span><h2 id="authorName">Альберт Закиров</h2>
@@ -259,14 +251,14 @@ films.forEach(f=>{f.onplay=()=>{bg.pause();f.controls=true;start.hidden=true};f.
 <dialog id="receipt" aria-labelledby="receiptTitle" aria-describedby="rcSummary">
 <button class="rcClose" type="button" aria-label="Закрыть окно">×</button>
 <small>BRITNEY / <span id="rcTier"></span></small>
-<h2 id="receiptTitle">Запись по почте</h2>
+<h2 id="receiptTitle">Вопрос о тарифе</h2>
 <div id="rcPrice" class="rcPrice"></div>
-<p id="rcSummary">Отправьте письмо Альберту. Он ответит на ваш адрес и подтвердит место до оплаты.</p>
-<p id="rcInfo">Для записи нужны ваш адрес почты и тариф. <a href="/privacy/" target="_blank" rel="noopener">Как используются данные</a></p>
+<p id="rcSummary">Что хотите уточнить? Напишите Альберту, и он ответит по почте.</p>
+<p id="rcInfo">Для оплаты писать не нужно. <a href="/privacy/" target="_blank" rel="noopener">Как используются данные</a></p>
 <a id="rcDirect" class="ready" href="mailto:Albert_z_m@mail.ru">Открыть письмо ↗</a>
 <p>Если почта не открылась, напишите на <b>Albert_z_m@mail.ru</b></p>
 <p id="rcMessage"></p>
-<button type="button" id="rcCopy">Скопировать текст</button>
+<button type="button" id="rcCopy">Скопировать шаблон</button>
 <p role="status" id="rcFeedback"></p>
 </dialog>
 <script>
@@ -283,7 +275,7 @@ for(const a of document.querySelectorAll('#choose .rcApply')){
  e.preventDefault();
  get('Tier').textContent=tier;
  get('Price').replaceChildren(...Array.from(a.closest('article').querySelector('.rcPrice').children,n=>n.cloneNode(true)));
- const body='Альберт, здравствуйте! Хочу записаться на курс BRITNEY, тариф '+tier+'. Подтвердите, пожалуйста, наличие места, стоимость и даты доступа.';
+ const body='Альберт, здравствуйте! Хочу уточнить детали тарифа '+tier+' курса BRITNEY. Мой вопрос: ';
  get('Message').textContent=body;
  get('Feedback').textContent='';
  get('Direct').href='mailto:Albert_z_m@mail.ru?subject='+encodeURIComponent('BRITNEY · '+tier)+'&body='+encodeURIComponent(body);
@@ -295,84 +287,49 @@ get('Copy').onclick=async()=>{
  catch{get('Feedback').textContent='Выделите текст выше и скопируйте вручную.'}
 };
 })();
-</script><dialog id="checkout" aria-labelledby="payTitle" aria-describedby="payAccess payNote">
- <button class="dismiss" type="button" aria-label="Закрыть окно оплаты">×</button>
- <small>BRITNEY / ОПЛАТА КУРСА</small>
- <h2 id="payTitle"></h2>
- <p id="payAccess"></p>
- <p>Старт курса 30–31 января 2027 года</p>
- <p id="payNote">Оплата откроется на paylink.tbank-online.com. Проверьте название курса BRITNEY, тариф и сумму. Укажите в Т-Банке почту для чека. Если деньги списались, а страница не открылась, не платите повторно. Напишите на Albert_z_m@mail.ru.</p>
- <p><a href="/terms/" target="_blank" rel="noopener">Условия обучения и возврата ↗</a> · <a href="/privacy/" target="_blank" rel="noopener">Обработка данных ↗</a></p>
- <form>
-  <label><input type="checkbox" required autocomplete="off"><span>Альберт подтвердил моё место. Мы согласовали даты, стоимость и условия доступа к урокам.</span></label>
-  <button type="submit" class="btn" disabled>Перейти к оплате в Т-Банке</button>
- </form>
-</dialog>
+</script><noscript>Включите JavaScript для показа актуальных цен и ссылок ЮKассы.</noscript>
 <script>
 (()=>{
- const dialog=document.getElementById('checkout');
  const cutoff=Date.parse('2027-01-01T00:00:00+03:00');
- const december=Object.freeze({"START":"https://paylink.tbank-online.com/1730cd00-de39-4406-b797-b32d2058d76f","PRO":"https://paylink.tbank-online.com/7c974d84-1166-4f2a-b2e9-4a783bdffda8","MENTOR":"https://paylink.tbank-online.com/dd474dde-2bdf-42bb-9c24-e39497d7ab0a"});
- const january=Object.freeze({"START":"https://paylink.tbank-online.com/38c79b38-c769-47f5-aed7-a339b8e3108c","PRO":"https://paylink.tbank-online.com/ea26ee80-164e-4ab4-8696-556f8d9f2331","MENTOR":"https://paylink.tbank-online.com/07236937-9d8e-4f2a-bf4d-0d89e4a117e9"});
- const plans=new Map();
- for(const button of document.querySelectorAll('.payOpen')){
-   const plan=button.dataset.plan;
-   if(Object.hasOwn(december,plan)&&Object.hasOwn(january,plan))plans.set(button,plan);
- }
+ const december=Object.freeze({"START":"https://yookassa.ru/my/i/azZtI8Ar9KE5/l","PRO":"https://yookassa.ru/my/i/azZtMFpu59yD/l","MENTOR":"https://yookassa.ru/my/i/azZti0lyPLJw/l"});
+ const january=Object.freeze({"START":"https://yookassa.ru/my/i/azZtwLQYjERJ/l","PRO":"https://yookassa.ru/my/i/azZty3TeBAPe/l","MENTOR":"https://yookassa.ru/my/i/azZt05Hhva9a/l"});
+ const buttons=Array.from(document.querySelectorAll('.payOpen'));
+ const prices=buttons.map(a=>a.closest('article').querySelector('.rcPrice'));
+ const tiers=buttons.map(a=>a.dataset.plan);
  let switched=false;
- function refreshPrices(){
-   if(switched || Date.now()<cutoff)return false;
-   switched=true;
-   if(dialog.open)dialog.close();
-   const receipt=document.getElementById('rcPrice')?.closest('dialog');
-   if(receipt?.open)receipt.close();
-   document.getElementById('discount27').remove();
-   for(const button of document.querySelectorAll('.payOpen')){
-     const plan=button.dataset.plan,price=button.closest('article').querySelector('.rcPrice');
-     const amount=price.querySelector('del').textContent;
-     price.querySelector('del').remove();
-     price.querySelector('mark').remove();
-     const b=price.querySelector('b');
-     b.textContent=amount;b.removeAttribute('aria-label');
-     button.textContent='Оплатить '+amount;
-     button.setAttribute('aria-label','Оплатить '+plan+' за '+amount);
+ function refresh(){
+   const change=!switched&&Date.now()>=cutoff;
+   if(change){
+     switched=true;
+     const ask=document.getElementById('receipt');
+     if(ask?.open)ask.close();
+     document.getElementById('discount27')?.remove();
    }
-   return true;
+   buttons.forEach((a,i)=>{
+     const plan=tiers[i], price=prices[i], amount=price.querySelector('b');
+     if(change){
+       const full=price.querySelector('del');
+       amount.textContent=full.textContent;
+       amount.removeAttribute('aria-label');
+       full.remove();price.querySelector('mark').remove();
+     }
+     if(!Object.hasOwn(december,plan)||plan!==a.dataset.plan){a.removeAttribute('href');return}
+     a.href=(switched?january:december)[plan];
+     a.textContent='Оплатить '+amount.textContent;
+     a.setAttribute('aria-label','Оплатить '+plan+' за '+amount.textContent+' в ЮKассе');
+   });
+   return change;
  }
- function armPrices(){
-   refreshPrices();
-   if(!switched)setTimeout(armPrices,Math.max(1,Math.min(2147483000,cutoff-Date.now())));
+ buttons.forEach((a,i)=>a.addEventListener('click',e=>{
+   const changed=refresh();
+   if(changed||!a.href||a.dataset.plan!==tiers[i])e.preventDefault();
+ }));
+ function timer(){
+   refresh();
+   if(!switched)setTimeout(timer,Math.max(1,Math.min(2147483000,cutoff-Date.now())));
  }
- armPrices();
- window.addEventListener('pageshow',refreshPrices);
- document.addEventListener('visibilitychange',refreshPrices);
- if(!dialog.showModal)return;
- const check=dialog.querySelector('input'),submit=dialog.querySelector('[type=submit]');
- let selected;
- dialog.querySelector('.dismiss').onclick=()=>dialog.close();
- check.onchange=()=>{submit.disabled=!check.checked};
- dialog.querySelector('form').onsubmit=e=>{
-   e.preventDefault();
-   if(refreshPrices()||!selected||!check.checked)return;
-   const plan=plans.get(selected);
-   if(!plan||selected.dataset.plan!==plan||!selected.isConnected){dialog.close();return}
-   const target=(switched?january:december)[plan];
-   if(!target){dialog.close();return}
-   dialog.close();
-   location.assign(target);
- };
- for(const button of document.querySelectorAll('.payOpen')){
-   const price=button.closest('article').querySelector('.rcPrice');
-   button.onclick=()=>{
-     refreshPrices();
-     if(!plans.has(button)||plans.get(button)!==button.dataset.plan)return;
-     selected=button;
-     check.checked=false;submit.disabled=true;
-     document.getElementById('payTitle').textContent=button.dataset.plan+' · '+price.querySelector('b').textContent;
-     document.getElementById('payAccess').textContent=price.querySelector('span').textContent;
-     dialog.showModal();dialog.scrollTop=0;
-   };
-   button.hidden=false;
- }
+ timer();
+ window.addEventListener('pageshow',refresh);
+ document.addEventListener('visibilitychange',refresh);
 })();
 </script></body></html>

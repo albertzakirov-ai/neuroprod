@@ -6,15 +6,15 @@ const path = require('node:path');
 // Only reviewed assets may be deployed to the BRITNEY frontend.
 const files = {
   "britney/BRITNEY_compact.pdf": "f9c56bcd0358e3f1fc99ca3c7780f9e06fe0a999",
-  "britney/index.html": "71b6e4e6c72c315ff596b8cb07d646e03c955766",
+  "britney/index.html": "ab6f11dc19d0721af1f60234cd94b32de9fd08fa",
   "britney/logo.png": "4d55b16b514e81e1f1a028db5fe4b4b2e75c4c8c",
   "britney/oswald.css": "57b928243ea25c36f8e8badf033dd0ab9560b6cb",
   "m/higgsfield-contest.jpg": "af471fc54ce5253a51c7f1ab76124e3b51a3fabf",
   "m/higgsfield-contest.mp4": "7fe7d07814813e8b695c260f1de558653764e03b",
   "m/showreel-2026.jpg": "1d8ecaf4e19086a52fe9e33b55ecf3168ca0b958",
   "m/showreel-2026.mp4": "dfcaffb9275844f318f3d5cefaadbdf52ef9a429",
-  "privacy/index.html": "8be8a6a87474a215231d621a9d3d6b91001fc1d7",
-  "terms/index.html": "574be02637063dfe4f9a6402fab61a995a1def06",
+  "privacy/index.html": "d65efc10e6e0ff8e937a2a682df9ef9307e3678d",
+  "terms/index.html": "925ee2f04c8f891160c8a70f05c2b405c6a31a9f",
   "rekvizity/index.html": "6e461680085760ce5040635630bd9124e33213d9"
 };
 const dist = 'dist';
