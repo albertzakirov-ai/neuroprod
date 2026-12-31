@@ -6,7 +6,7 @@ const path = require('node:path');
 // Only reviewed assets may be deployed to the BRITNEY frontend.
 const files = {
   "britney/BRITNEY_compact.pdf": "f9c56bcd0358e3f1fc99ca3c7780f9e06fe0a999",
-  "britney/index.html": "2812f3421d7ef978dceaa27b2ecc2dedb02512cf",
+  "britney/index.html": "71b6e4e6c72c315ff596b8cb07d646e03c955766",
   "britney/logo.png": "4d55b16b514e81e1f1a028db5fe4b4b2e75c4c8c",
   "britney/oswald.css": "57b928243ea25c36f8e8badf033dd0ab9560b6cb",
   "m/higgsfield-contest.jpg": "af471fc54ce5253a51c7f1ab76124e3b51a3fabf",

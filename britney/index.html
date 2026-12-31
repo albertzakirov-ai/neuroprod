@@ -334,6 +334,7 @@ get('Copy').onclick=async()=>{
      price.querySelector('mark').remove();
      const b=price.querySelector('b');
      b.textContent=amount;b.removeAttribute('aria-label');
+     button.textContent='Оплатить '+amount;
      button.setAttribute('aria-label','Оплатить '+plan+' за '+amount);
    }
    return true;
