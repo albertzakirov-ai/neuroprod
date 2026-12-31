@@ -13,8 +13,8 @@ const files = {
   "m/higgsfield-contest.mp4": "7fe7d07814813e8b695c260f1de558653764e03b",
   "m/showreel-2026.jpg": "1d8ecaf4e19086a52fe9e33b55ecf3168ca0b958",
   "m/showreel-2026.mp4": "dfcaffb9275844f318f3d5cefaadbdf52ef9a429",
-  "privacy/index.html": "84dac431cc0161d5e88de2b1ee1e213402707758",
-  "terms/index.html": "676c776842f836c715bbf0304d3ce4851a36b9e0",
+  "privacy/index.html": "8be8a6a87474a215231d621a9d3d6b91001fc1d7",
+  "terms/index.html": "574be02637063dfe4f9a6402fab61a995a1def06",
   "rekvizity/index.html": "6e461680085760ce5040635630bd9124e33213d9"
 };
 const dist = 'dist';
